@@ -274,3 +274,17 @@ test('T90 a filter button between the search and "פגים בקרוב" filters b
   await expect(sheetEl).toHaveCount(0);
   await expect(filter).not.toHaveAttribute('data-active', 'true');
 });
+
+test('T91 inside a category, coupons of the same chain sit together (dates kept inside each chain)', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await seed(page, familyId, [
+    { title: 'מק 1', store: 'מקדונלדס', category: 'אוכל', type: 'product', expiry: isoIn(3) },
+    { title: 'ארומה 1', store: 'ארומה', category: 'אוכל', type: 'product', expiry: isoIn(5) },
+    { title: 'מק 2', store: 'McDonalds', category: 'אוכל', type: 'product', expiry: isoIn(10) },
+    { title: 'ארומה 2', store: 'ארומה', category: 'אוכל', type: 'product', expiry: isoIn(20) },
+    { title: 'מק 3', store: 'מקדונלדס', category: 'אוכל', type: 'product' },
+  ]);
+  const food = page.locator('[data-testid="coupon-group"][data-category="אוכל"]').getByTestId('coupon-ticket');
+  await expect(food).toHaveCount(5);
+  expect(await food.evaluateAll((els) => els.map((e) => e.dataset.title))).toEqual(['מק 1', 'מק 2', 'מק 3', 'ארומה 1', 'ארומה 2']);
+});

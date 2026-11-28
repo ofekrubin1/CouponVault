@@ -5,7 +5,7 @@ import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField }
 import { couponCategories, resolveCategories, withFamilyCategories } from '@/domain/coupon';
 import { isUrl, urlHost, displayStore, splitLinks } from '@/domain/links';
 import { brandDomain, brandDomainOf, logoUrl, logoSources, isOwnLogo, isWideLogo, BRAND_LIST, searchBrands } from '@/domain/brands';
-import { searchCoupons, groupByCategory, categoryCounts, filterByCategories } from '@/domain/homeList';
+import { searchCoupons, groupByCategory, categoryCounts, filterByCategories, clusterByBrand } from '@/domain/homeList';
 import { normalizeInviteCode, familyCategories, membersOf, pickCurrentFamily, inviteMessage, alertDaysFor, inviteExpiry, isInviteExpired } from '@/domain/family';
 import { NO_CATEGORY, DEFAULT_CATEGORIES } from '@/domain/constants';
 
@@ -163,6 +163,31 @@ describe('home list', () => {
     expect(ids(filterByCategories(list, new Set(['אוכל', NO_CATEGORY])))).toEqual([1, 2, 4]);
     expect(ids(filterByCategories(list, new Set(['כללי'])))).toEqual([5]); // 5 is כללי + אוכל: it sits under כללי
     expect(ids(filterByCategories(list, new Set()))).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+  it('inside a group, coupons of the same chain sit together; chains ordered by their soonest coupon, dates kept inside', () => {
+    // already sorted by expiry, as the home screen hands them over
+    const sorted = [
+      { id: 'mc3', store: 'מקדונלדס' },
+      { id: 'wolt5', store: 'Wolt' },
+      { id: 'mc10', store: 'McDonalds' }, // the same chain, written in English
+      { id: 'dani12', store: 'החנות של דני' },
+      { id: 'wolt20', store: 'וולט' },
+      { id: 'dani30', store: 'החנות של דני ' },
+      { id: 'none1', store: '', title: 'סתם' },
+      { id: 'none2', store: '', title: 'עוד סתם' },
+    ];
+    expect(ids(clusterByBrand(sorted))).toEqual(['mc3', 'mc10', 'wolt5', 'wolt20', 'dani12', 'dani30', 'none1', 'none2']);
+  });
+  it('the groups come out clustered by chain', () => {
+    const [food] = groupByCategory(
+      [
+        { id: 'a', category: 'אוכל', store: 'מקדונלדס' },
+        { id: 'b', category: 'אוכל', store: 'ארומה' },
+        { id: 'c', category: 'אוכל', store: 'מקדונלדס' },
+      ],
+      ['אוכל'],
+    );
+    expect(ids(food.items)).toEqual(['a', 'c', 'b']);
   });
   it('keeps the order of the coupons inside a group (already sorted by expiry)', () => {
     const [food] = groupByCategory([list[1], list[0]], ['אוכל']);

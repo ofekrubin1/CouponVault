@@ -115,6 +115,9 @@ export async function seedLocal() {
       usages: [{ at: ago(6), by: uid.dana, byName: USERS.dana.name, amount: 150 }] },
     { title: 'ארוחת מקרויאל', store: 'מקדונלדס', category: 'אוכל', type: 'product', code: 'MC-77120', expiry: dayIn(9) },
     { title: 'קפה ומאפה', store: 'ארומה', category: 'אוכל', type: 'product', code: 'AR-3301', expiry: dayIn(180) },
+    // a second coupon of the same chain (they sit together in the list)
+    { title: 'ארוחת ילדים', store: 'מקדונלדס', category: 'אוכל', type: 'product', code: 'MC-88231', expiry: dayIn(120) },
+    { title: 'שובר מתנה 100', store: 'Buyme', category: 'כללי', type: 'money', value: 100, code: 'BM-55120', expiry: dayIn(150) },
     { title: 'ארוחה זוגית', store: 'Food Appeal', category: 'אוכל', type: 'money', value: 300, code: 'FA-99102', cvv: '412', expiry: dayIn(60) },
     { title: 'תו הזהב', store: 'שופרסל', category: 'סופרמרקט', type: 'money', value: 990, code: '8801-5523-14', format: 'physical', expiry: dayIn(40), notes: 'להביא את הכרטיס לקופה', photo: true },
     { title: 'שובר קניות', store: 'רמי לוי', category: 'סופרמרקט', type: 'money', value: 500, code: 'RL-20931', expiry: dayIn(140) },
