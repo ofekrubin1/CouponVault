@@ -4,7 +4,9 @@ import { isUrl, urlHost } from './links';
 import { BRANDS, LABELS, OWN_LOGOS } from './brandCatalog';
 import { LOCAL_ICONS } from './brandIcons';
 
-const norm = (s) => (s || '').toLowerCase().replace(/[\s\-_'"׳״.:]/g, '');
+// Case, spaces, dashes, dots and every kind of apostrophe / quote are ignored: an iPhone keyboard types ’ for '
+// (smart punctuation), so "McDonald’s" must match "mcdonald's".
+const norm = (s) => (s || '').toLowerCase().replace(/[\s\-_.:'"`´‘’‚‛“”„׳״]/g, '');
 
 const ALL = BRANDS.flatMap(([domain, ...names]) =>
   names.map((n) => (n.startsWith('=') ? { word: norm(n.slice(1)), domain } : { name: norm(n), domain })),

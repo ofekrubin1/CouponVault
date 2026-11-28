@@ -283,6 +283,12 @@ describe('brand logos', () => {
     expect(logoSources('legenda.co.il')[0]).toBe('/brands/legenda.png');
     expect(isWideLogo('legenda.co.il')).toBe(false);
   });
+  // Regression: an iPhone keyboard types a curly apostrophe (’) for ', so "McDonald’s" wasn't recognised.
+  it('every kind of apostrophe is ignored when matching names', () => {
+    for (const t of ["McDonald's", "Mcdonald's", 'McDonald’s', 'Mcdonald’s', 'McDonald‘s', 'McDonald`s', 'mcdonalds'])
+      expect([t, brandDomainOf(t)]).toEqual([t, 'mcdonalds.co.il']);
+    expect(brandDomainOf('ג’פניקה')).toBe(brandDomainOf("ג'פניקה")); // and in Hebrew names
+  });
   it('short names only match as a whole word', () => {
     expect(brandDomainOf('פנאי ובילוי')).toBeNull(); // contains "ילו"
     expect(brandDomainOf('מתנה לחבר')).toBeNull(); // contains "חבר"
