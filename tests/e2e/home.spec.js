@@ -288,3 +288,35 @@ test('T91 inside a category, coupons of the same chain sit together (dates kept 
   await expect(food).toHaveCount(5);
   expect(await food.evaluateAll((els) => els.map((e) => e.dataset.title))).toEqual(['מק 1', 'מק 2', 'מק 3', 'ארומה 1', 'ארומה 2']);
 });
+
+test('T94 the order inside the categories can be chosen in the filter sheet, is remembered, and ✕ resets it', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await seed(page, familyId, [
+    { title: 'מק ישן', store: 'מקדונלדס', category: 'אוכל', type: 'product', expiry: isoIn(3), createdAt: '2026-10-01T10:00:00Z' },
+    { title: 'שובר 100', store: 'Buyme', category: 'אוכל', type: 'money', value: 100, expiry: isoIn(5), createdAt: '2026-11-20T10:00:00Z' },
+    { title: 'מק חדש', store: 'מקדונלדס', category: 'אוכל', type: 'product', expiry: isoIn(9), createdAt: '2026-11-25T10:00:00Z' },
+    { title: 'שובר 300', store: 'Buyme', category: 'אוכל', type: 'money', value: 300, expiry: isoIn(20), createdAt: '2026-11-01T10:00:00Z' },
+  ]);
+  const titles = () => page.locator('[data-testid="coupon-group"][data-category="אוכל"]').getByTestId('coupon-ticket').evaluateAll((els) => els.map((e) => e.dataset.title));
+  const filter = page.getByTestId('category-filter');
+  const sheetEl = page.getByRole('dialog', { name: 'סינון לפי קטגוריה' });
+  // by chain (the default)
+  await expect.poll(titles).toEqual(['מק ישן', 'מק חדש', 'שובר 100', 'שובר 300']);
+  await filter.click();
+  await expect(sheetEl.getByRole('radio', { name: 'רשת' })).toHaveAttribute('aria-checked', 'true');
+  await sheetEl.getByRole('radio', { name: 'סכום' }).click();
+  await expect.poll(titles).toEqual(['שובר 300', 'שובר 100', 'מק ישן', 'מק חדש']);
+  await sheetEl.getByRole('radio', { name: 'חדשים' }).click();
+  await expect.poll(titles).toEqual(['מק חדש', 'שובר 100', 'שובר 300', 'מק ישן']);
+  await sheetEl.getByRole('radio', { name: 'תפוגה' }).click();
+  await expect.poll(titles).toEqual(['מק ישן', 'שובר 100', 'מק חדש', 'שובר 300']);
+  await page.goBack();
+  // a different order counts as a filter (the button lights up, without a number) and is kept after a reload
+  await expect(filter).toHaveAttribute('data-active', 'true');
+  await page.reload();
+  await expect.poll(titles).toEqual(['מק ישן', 'שובר 100', 'מק חדש', 'שובר 300']);
+  // ✕ puts the order back to by chain
+  await page.getByTestId('filter-reset').click();
+  await expect.poll(titles).toEqual(['מק ישן', 'מק חדש', 'שובר 100', 'שובר 300']);
+  await expect(filter).not.toHaveAttribute('data-active', 'true');
+});

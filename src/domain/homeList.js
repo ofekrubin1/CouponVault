@@ -1,6 +1,6 @@
 // The home screen's list: search, and coupons grouped by category like a notepad. Pure functions.
 import { GENERAL_CATEGORY, NO_CATEGORY } from './constants';
-import { couponCategories } from './coupon';
+import { balanceOf, couponCategories, isMoney } from './coupon';
 import { brandDomain } from './brands';
 import { displayStore } from './links';
 
@@ -37,12 +37,44 @@ export function clusterByBrand(coupons) {
   return [...clusters.values()].flat();
 }
 
+/** How the coupons are ordered inside each category (the first is the default). */
+export const SORTS = [
+  { key: 'chain', label: 'רשת' },
+  { key: 'expiry', label: 'תפוגה' },
+  { key: 'value', label: 'סכום' },
+  { key: 'recent', label: 'חדשים' },
+];
+export const DEFAULT_SORT = SORTS[0].key;
+
+const millis = (t) => (t == null ? Infinity : typeof t.toMillis === 'function' ? t.toMillis() : Date.parse(t) || 0);
+
+/** Most money left first, then percent discounts (biggest first), then the rest. */
+const worthRank = (c) => (isMoney(c) ? [0, -balanceOf(c)] : c.type === 'percent' ? [1, -(Number(c.value) || 0)] : [2, 0]);
+
+/**
+ * Coupons of one category in the chosen order. Expects them sorted by expiry (ties keep that order):
+ * 'chain' the same chain together · 'expiry' as they come · 'value' by amount · 'recent' newest first
+ * (one just added, whose server time is still on its way, counts as newest).
+ */
+export function sortItems(items, sort = DEFAULT_SORT) {
+  if (sort === 'expiry') return items;
+  if (sort === 'value') {
+    return [...items].sort((a, b) => {
+      const [ra, va] = worthRank(a);
+      const [rb, vb] = worthRank(b);
+      return ra - rb || va - vb;
+    });
+  }
+  if (sort === 'recent') return [...items].sort((a, b) => millis(b.createdAt) - millis(a.createdAt) || 0); // (two just-added: NaN → keep order)
+  return clusterByBrand(items);
+}
+
 /**
  * [{ category, items }]: each coupon once, under its first category (NO_CATEGORY when it has none).
  * Groups follow `order` (the family's categories), then categories it doesn't list (A→Z), then כללי, then
- * no category. Inside a group, coupons of the same chain sit together (clusterByBrand).
+ * no category. Inside a group the coupons follow `sort` (see sortItems; by default the same chain together).
  */
-export function groupByCategory(coupons, order = []) {
+export function groupByCategory(coupons, order = [], sort = DEFAULT_SORT) {
   const groups = new Map();
   for (const c of coupons) {
     const k = couponCategories(c)[0] || NO_CATEGORY;
@@ -52,7 +84,7 @@ export function groupByCategory(coupons, order = []) {
   const rank = (k) => (k === NO_CATEGORY ? 3 : k === GENERAL_CATEGORY ? 2 : order.includes(k) ? 0 : 1);
   return [...groups.entries()]
     .sort(([a], [b]) => rank(a) - rank(b) || (rank(a) === 0 ? order.indexOf(a) - order.indexOf(b) : a.localeCompare(b, 'he')))
-    .map(([category, items]) => ({ category, items: clusterByBrand(items) }));
+    .map(([category, items]) => ({ category, items: sortItems(items, sort) }));
 }
 
 /** [[category, count], ...] exactly like the list's groups (first category, same order), for the filter. */

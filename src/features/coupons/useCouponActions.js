@@ -59,18 +59,19 @@ export function useCouponActions(family, user) {
       /**
        * Save the form result; adds new categories to the family when needed.
        * `photo`: { set: { bytes, type, w, h } } a new photo · { remove: true } · undefined (unchanged).
+       * `message`: say this instead of the usual "added" / "saved".
        */
-      save(data, existing, knownCategories, photo) {
+      save(data, existing, knownCategories, photo, message) {
         for (const c of data.categories || []) if (!knownCategories.includes(c)) addCategory(family.id, c);
         const flag = photo?.set ? { hasPhoto: true } : photo?.remove ? { hasPhoto: false } : {};
         let id;
         if (existing) {
           id = existing.id;
           updateCoupon(family.id, id, { ...data, ...flag });
-          toast('השינויים נשמרו');
+          toast(message || 'השינויים נשמרו');
         } else {
           id = addCoupon(family.id, user, { ...data, ...flag });
-          toast('הקופון נוסף');
+          toast(message || 'הקופון נוסף');
         }
         if (photo?.set) savePhoto(family.id, id, photo.set);
         else if (photo?.remove) removePhoto(family.id, id);

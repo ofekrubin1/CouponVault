@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ChevronDown, Plus, X, Hash, Type, Gift, Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Plus, X, Hash, Type, Gift, Check, CopyPlus } from 'lucide-react';
 import { Button, DateInput, Field, Input, LiquidSelect, Segmented, Sheet, TextArea, cx, useConfirm } from '@/ui';
 import { COUPON_FORMATS, COUPON_TYPES, hasValue } from '@/domain/constants';
 import { usedAmount } from '@/domain/coupon';
@@ -8,19 +8,32 @@ import { CategoryPicker } from './CategoryPicker';
 import { CvvField } from './CvvField';
 import { StoreInput } from './StoreInput';
 import { useCouponForm } from './useCouponForm';
+import { duplicateForm } from '@/domain/couponForm';
 import { PhotoButton, usePhotoField } from '../photo/PhotoButton';
 
-/** Add / edit a coupon. Errors show next to their field and the form scrolls to the first one. */
-export function CouponFormSheet({ coupon, family, user, categories, stores, onClose }) {
+/**
+ * Add / edit a coupon. Errors show next to their field and the form scrolls to the first one.
+ * Adding also offers "add and duplicate": save, and open a new form already filled in, ready for the next code.
+ */
+export function CouponFormSheet({ coupon, family, user, categories, stores, onClose, prefill, onDuplicate }) {
   const editing = !!coupon;
   const actions = useCouponActions(family, user);
   const body = useRef(null);
-  const { f, set, errors, hasErrors, unsaved, pickable, toggleCategory, submit } = useCouponForm(coupon, categories, body);
+  const { f, set, errors, hasErrors, unsaved, pickable, toggleCategory, submit } = useCouponForm(coupon, categories, body, prefill);
   const photo = usePhotoField(family.id, coupon);
-  const [more, setMore] = useState(!!(coupon?.source || coupon?.notes));
+  const [more, setMore] = useState(!!(coupon?.source || coupon?.notes || prefill?.source || prefill?.notes));
+  const formRef = useRef(f);
+  formRef.current = f;
+  // a duplicated form only needs the next code: put the cursor there once the sheet has slid in
+  useEffect(() => {
+    if (!prefill) return undefined;
+    const t = setTimeout(() => body.current?.querySelector('#code')?.focus(), 380);
+    return () => clearTimeout(t);
+  }, [prefill]);
 
   const confirm = useConfirm();
-  const save = () =>
+  /** `again`: "add and duplicate" — then a new form opens with the same details, ready for the next code. */
+  const save = (again = false) =>
     submit(
       async (data) => {
         // where to use it is optional, but easy to forget: ask before saving without it
@@ -35,6 +48,11 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, onCl
             body.current?.querySelector('#store')?.focus();
             return;
           }
+        }
+        if (again) {
+          actions.save(data, coupon, categories, photo.change, 'נשמר. הזינו את הקוד של הקופון הבא');
+          onDuplicate?.(duplicateForm(formRef.current));
+          return;
         }
         actions.save(data, coupon, categories, photo.change);
         onClose();
@@ -53,9 +71,16 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, onCl
       unsaved={unsaved || !!photo.change}
       dragFromContent={false}
       footer={
-        <Button variant="primary" size="lg" className="w-full" onClick={save} icon={editing ? Check : Plus} data-testid="coupon-save">
-          {editing ? 'שמור שינויים' : 'הוסף קופון'}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="primary" size="lg" className="flex-1" onClick={() => save()} icon={editing ? Check : Plus} data-testid="coupon-save">
+            {editing ? 'שמור שינויים' : 'הוסף קופון'}
+          </Button>
+          {!editing && onDuplicate && (
+            <Button variant="secondary" size="lg" onClick={() => save(true)} icon={CopyPlus} data-testid="coupon-save-duplicate">
+              הוסף ושכפל
+            </Button>
+          )}
+        </div>
       }
     >
       <div ref={body} className="space-y-4 pb-2">

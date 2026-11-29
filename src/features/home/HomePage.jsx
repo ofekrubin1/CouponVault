@@ -5,6 +5,7 @@ import { money } from '@/domain/format';
 import { CouponRow, categoryLabel } from '@/features/coupons';
 import { SearchBar } from './SearchBar';
 import { CategoryFilter } from './CategoryFilter';
+import { DEFAULT_SORT, SORTS } from '@/domain/homeList';
 import { useHomeView } from './useHomeView';
 import { BrandsBoardSheet } from './brands/BrandsBoardSheet';
 import { BRAND_LIST } from '@/domain/brands';
@@ -74,14 +75,34 @@ function JoinRequestsBanner({ requests, onOpen }) {
   );
 }
 
+const SORT_KEY = 'cv-sort';
+/** The order chosen last time on this device (by chain when none / unknown). */
+function savedSort() {
+  try {
+    const s = localStorage.getItem(SORT_KEY);
+    return SORTS.some((o) => o.key === s) ? s : DEFAULT_SORT;
+  } catch {
+    return DEFAULT_SORT;
+  }
+}
+
 /** Home: a short summary, search, and every active coupon in two lines, grouped by category like a notepad. */
 export function HomePage({ coupons, categories, alertDays, requests = [], onOpen, onAdd, onDelete, onRequests }) {
   const [query, setQuery] = useState('');
   const [soonOnly, setSoonOnly] = useState(false);
   const [cats, setCats] = useState(() => new Set());
+  const [sort, setSortState] = useState(savedSort);
+  const setSort = (s) => {
+    setSortState(s);
+    try {
+      localStorage.setItem(SORT_KEY, s); // remembered on this device
+    } catch {
+      /* private mode: just for now */
+    }
+  };
   const [searching, setSearching] = useState(false); // the search field has focus (keyboard open)
   const [brands, setBrands] = useState(false);
-  const view = useHomeView(coupons, alertDays, categories, query, soonOnly, cats);
+  const view = useHomeView(coupons, alertDays, categories, query, soonOnly, cats, sort);
   const board = brands && <BrandsBoardSheet onClose={() => setBrands(false)} />;
 
   if (view.active.length === 0) {
@@ -129,9 +150,12 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
               chosen={view.cats}
               onChange={setCats}
               shownCount={view.shownCount}
+              sort={sort}
+              onSort={setSort}
               onReset={() => {
                 setCats(new Set());
                 setSoonOnly(false);
+                setSort(DEFAULT_SORT);
               }}
             />
             <ExpiringToggle count={view.summary.expiringCount} on={view.soon} onToggle={() => setSoonOnly(!view.soon)} />

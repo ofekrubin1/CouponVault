@@ -1,11 +1,11 @@
 // Logic that used to live inside components: redemption math, form validation, filters, families.
 import { describe, it, expect } from 'vitest';
 import { planRedemption, rebalance, summarize, isExpiringSoon, balanceOf, balanceAfterUndo } from '@/domain/coupon';
-import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField } from '@/domain/couponForm';
+import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField, duplicateForm } from '@/domain/couponForm';
 import { couponCategories, resolveCategories, withFamilyCategories } from '@/domain/coupon';
 import { isUrl, urlHost, displayStore, splitLinks } from '@/domain/links';
 import { brandDomain, brandDomainOf, logoUrl, logoSources, isOwnLogo, isWideLogo, BRAND_LIST, searchBrands } from '@/domain/brands';
-import { searchCoupons, groupByCategory, categoryCounts, filterByCategories, clusterByBrand } from '@/domain/homeList';
+import { searchCoupons, groupByCategory, categoryCounts, filterByCategories, clusterByBrand, sortItems, SORTS } from '@/domain/homeList';
 import { normalizeInviteCode, familyCategories, membersOf, pickCurrentFamily, inviteMessage, alertDaysFor, inviteExpiry, isInviteExpired } from '@/domain/family';
 import { NO_CATEGORY, DEFAULT_CATEGORIES } from '@/domain/constants';
 
@@ -50,6 +50,13 @@ describe('balances', () => {
 describe('coupon form', () => {
   const valid = { ...formFromCoupon(null), title: 'שובר', store: 'זארה', value: '200', code: 'Z-1' };
   it('a complete form is valid', () => expect(validateCouponForm(valid)).toEqual({}));
+  it('"add and duplicate": the next form keeps everything but the code and verification code', () => {
+    const f = { ...valid, title: 'שובר 100', store: 'Buyme', categories: ['כללי'], addingCategory: true, newCategory: ' מתנות ', expiry: '2027-01-01', code: 'B-1', hasCvv: true, cvv: '412', notes: 'רק בסניפים' };
+    const next = duplicateForm(f);
+    expect(next).toMatchObject({ title: 'שובר 100', store: 'Buyme', expiry: '2027-01-01', notes: 'רק בסניפים', value: f.value, type: f.type, code: '', cvv: '', hasCvv: true });
+    // the new category just added is now simply chosen
+    expect(next).toMatchObject({ categories: ['כללי', 'מתנות'], addingCategory: false, newCategory: '' });
+  });
   it('the code is required, unless a photo of the voucher is attached', () => {
     const e = validateCouponForm({ ...valid, code: '  ' });
     expect(e.code).toBe('חסר קוד / מספר שובר. או שצרפו תמונה של השובר');
@@ -177,6 +184,31 @@ describe('home list', () => {
       { id: 'none2', store: '', title: 'עוד סתם' },
     ];
     expect(ids(clusterByBrand(sorted))).toEqual(['mc3', 'mc10', 'wolt5', 'wolt20', 'dani12', 'dani30', 'none1', 'none2']);
+  });
+  describe('sorting inside the categories', () => {
+    // sorted by expiry, as the home screen hands them over
+    const items = [
+      { id: 'mc', store: 'מקדונלדס', type: 'product', createdAt: '2026-11-01T10:00:00Z' },
+      { id: 'buy100', store: 'Buyme', type: 'money', value: 100, balance: 100, createdAt: '2026-11-20T10:00:00Z' },
+      { id: 'pct', store: 'קסטרו', type: 'percent', value: 20, createdAt: '2026-11-05T10:00:00Z' },
+      { id: 'mc2', store: 'מקדונלדס', type: 'product', createdAt: '2026-11-25T10:00:00Z' },
+      { id: 'buy300', store: 'Buyme', type: 'money', value: 400, balance: 300, createdAt: '2026-10-01T10:00:00Z' },
+      { id: 'pending', store: 'KSP', type: 'money', value: 50, createdAt: null }, // just added, the server time on its way
+    ];
+    it('offers four: by chain (default), by expiry, by amount, newest first', () =>
+      expect(SORTS.map((s) => s.key)).toEqual(['chain', 'expiry', 'value', 'recent']));
+    it('by chain: the same chain together, dates kept inside', () =>
+      expect(ids(sortItems(items, 'chain'))).toEqual(['mc', 'mc2', 'buy100', 'buy300', 'pct', 'pending']));
+    it('by expiry: as handed over', () => expect(ids(sortItems(items, 'expiry'))).toEqual(['mc', 'buy100', 'pct', 'mc2', 'buy300', 'pending']));
+    it('by amount: the most money left first, then percent, then the rest (in date order)', () =>
+      expect(ids(sortItems(items, 'value'))).toEqual(['buy300', 'buy100', 'pending', 'pct', 'mc', 'mc2']));
+    it('newest first (one just added comes first)', () =>
+      expect(ids(sortItems(items, 'recent'))).toEqual(['pending', 'mc2', 'buy100', 'pct', 'mc', 'buy300']));
+    it('an unknown sort falls back to by chain', () => expect(ids(sortItems(items, 'nope'))).toEqual(ids(sortItems(items, 'chain'))));
+    it('the groups use the chosen sort', () => {
+      const [g] = groupByCategory(items.map((c) => ({ ...c, category: 'כללי' })), [], 'value');
+      expect(ids(g.items)).toEqual(['buy300', 'buy100', 'pending', 'pct', 'mc', 'mc2']);
+    });
   });
   it('the groups come out clustered by chain', () => {
     const [food] = groupByCategory(

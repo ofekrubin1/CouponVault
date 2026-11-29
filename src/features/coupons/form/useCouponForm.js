@@ -3,13 +3,14 @@ import { couponFromForm, firstInvalidField, formFromCoupon, validateCouponForm }
 
 /**
  * State of the coupon form: the values, their errors, whether anything was typed, and submitting.
- * `submit(onValid)` validates; when a field is invalid it scrolls that field into view (inside `bodyRef`) and
+ * `prefill`: start from these values ("add and duplicate"). `submit(onValid)` validates; when a field is invalid it scrolls that field into view (inside `bodyRef`) and
  * focuses it, otherwise it calls onValid with the coupon data to store.
  */
-export function useCouponForm(coupon, categories, bodyRef) {
-  const [f, setF] = useState(() => formFromCoupon(coupon));
+export function useCouponForm(coupon, categories, bodyRef, prefill) {
+  const [f, setF] = useState(() => prefill || formFromCoupon(coupon));
   const [errors, setErrors] = useState({});
-  const [initial] = useState(() => JSON.stringify(formFromCoupon(coupon)));
+  // a duplicated form starts filled in: closing it untouched loses nothing, so it doesn't ask
+  const [initial] = useState(() => JSON.stringify(prefill || formFromCoupon(coupon)));
   // the coupon's own categories stay listed (e.g. one the family removed) so they can still be unticked
   const [ownCategories] = useState(() => formFromCoupon(coupon).categories);
 

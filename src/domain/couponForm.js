@@ -44,6 +44,12 @@ export function validateCouponForm(f, { hasPhoto = false } = {}) {
 
 export const firstInvalidField = (errors) => FIELD_ORDER.find((k) => errors[k]);
 
+/**
+ * "Add and duplicate": the next coupon's form, the same as this one but for the code and the verification code
+ * (each voucher has its own). A category just added becomes a chosen one.
+ */
+export const duplicateForm = (f) => ({ ...f, categories: formCategories(f), addingCategory: false, newCategory: '', code: '', cvv: '' });
+
 /** All categories the form resolves to (selected + the new one), without duplicates. */
 export function formCategories(f) {
   const extra = f.addingCategory ? f.newCategory.trim() : '';

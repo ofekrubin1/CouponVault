@@ -322,3 +322,41 @@ test('T88 where to use it is optional: saving without it asks first, and the cou
   const d = await openTicket(page, 'בלי חנות');
   await expect(d.getByText('איפה מממשים')).toHaveCount(0);
 });
+
+test('T95 "add and duplicate" saves the coupon and opens the next one filled in, ready for its code', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await page.getByTestId('fab-add').click();
+  let s = sheet(page, 'קופון חדש');
+  await s.getByLabel('שם הקופון').fill('שובר 50 לארומה');
+  await s.getByLabel('איפה אפשר לממש').fill('ארומה');
+  await s.getByRole('button', { name: 'אוכל', exact: true }).click();
+  await s.locator('#value').fill('50');
+  await s.locator('#expiry').fill('2031-04-01');
+  await s.getByLabel('קוד / מספר שובר').fill('AR-001');
+  await s.getByTestId('coupon-save-duplicate').click();
+  await expect(page.getByRole('status')).toHaveText('נשמר. הזינו את הקוד של הקופון הבא');
+  // the next one: everything but the code, the cursor already in the code field
+  s = sheet(page, 'קופון חדש');
+  await expect(s.getByLabel('שם הקופון')).toHaveValue('שובר 50 לארומה');
+  await expect(s.getByLabel('איפה אפשר לממש')).toHaveValue('ארומה');
+  await expect(s.locator('#value')).toHaveValue('50');
+  await expect(s.getByRole('button', { name: 'אוכל', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(s.getByLabel('קוד / מספר שובר')).toHaveValue('');
+  await expect(s.getByLabel('קוד / מספר שובר')).toBeFocused();
+  await s.getByLabel('קוד / מספר שובר').fill('AR-002');
+  await s.getByTestId('coupon-save-duplicate').click();
+  // a third one opened and closed untouched: nothing to lose, so no "close without saving?"
+  s = sheet(page, 'קופון חדש');
+  await expect(s.getByLabel('קוד / מספר שובר')).toBeFocused();
+  await s.getByRole('button', { name: 'סגור' }).click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(s).toBeHidden();
+  await expect
+    .poll(async () => (await serverCoupons(page, familyId)).map((c) => `${c.title}|${c.code}|${c.value}|${c.expiry}`).sort())
+    .toEqual(['שובר 50 לארומה|AR-001|50|2031-04-01', 'שובר 50 לארומה|AR-002|50|2031-04-01']);
+  // not offered when editing (two coupons share the name now: open the first)
+  await ticket(page, 'שובר 50 לארומה').first().click();
+  const d = sheet(page, 'שובר 50 לארומה');
+  await d.getByRole('button', { name: 'עריכה' }).click();
+  await expect(sheet(page, 'עריכת קופון').getByTestId('coupon-save-duplicate')).toHaveCount(0);
+});

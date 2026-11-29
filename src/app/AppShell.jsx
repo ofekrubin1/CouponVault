@@ -83,8 +83,10 @@ export function AppShell({ user, family, families, ready, joinCode, alertDays, p
       )}
       {sheets.sheet?.kind === 'form' && (
         <CouponFormSheet
-          key={sheets.sheet.id || 'new'}
+          key={sheets.sheet.id || `new-${sheets.sheet.n}`}
           coupon={sheets.current}
+          prefill={sheets.sheet.prefill}
+          onDuplicate={sheets.openNew}
           family={family}
           user={user}
           categories={categories}

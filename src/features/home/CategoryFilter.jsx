@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, SlidersHorizontal, X } from 'lucide-react';
-import { Button, Sheet, cx } from '@/ui';
+import { Button, Segmented, Sheet, cx } from '@/ui';
+import { DEFAULT_SORT, SORTS } from '@/domain/homeList';
 import { CategoryIcon, categoryLabel, categoryStyle } from '@/features/coupons';
 
 /**
@@ -9,9 +10,9 @@ import { CategoryIcon, categoryLabel, categoryStyle } from '@/features/coupons';
  * at once. While a filter is on it's highlighted with the number chosen, and a small ✕ in its corner resets all
  * the filters (`onReset`) without opening the sheet.
  */
-export function CategoryFilter({ counts, chosen, onChange, shownCount, onReset }) {
+export function CategoryFilter({ counts, chosen, onChange, shownCount, onReset, sort = DEFAULT_SORT, onSort }) {
   const [open, setOpen] = useState(false);
-  const on = chosen.size > 0;
+  const on = chosen.size > 0 || sort !== DEFAULT_SORT; // a category chosen, or a different order
   const toggle = (key) => {
     const next = new Set(chosen);
     if (next.has(key)) next.delete(key);
@@ -33,7 +34,7 @@ export function CategoryFilter({ counts, chosen, onChange, shownCount, onReset }
         )}
       >
         <SlidersHorizontal className="h-[18px] w-[18px]" strokeWidth={1.75} />
-        {on && <span className="text-[13px] font-bold">{chosen.size}</span>}
+        {chosen.size > 0 && <span className="text-[13px] font-bold">{chosen.size}</span>}
       </button>
       {on && (
         // a small ✕ in the corner (with a finger-sized tap area around it): reset every filter at once
@@ -53,13 +54,16 @@ export function CategoryFilter({ counts, chosen, onChange, shownCount, onReset }
                 הצג {shownCount} קופונים
               </Button>
               {on && (
-                <Button variant="soft" onClick={() => onChange(new Set())}>
+                <Button variant="soft" onClick={onReset}>
                   ניקוי
                 </Button>
               )}
             </div>
           }
         >
+          <p className="mb-1.5 text-[11.5px] font-medium text-mute/60">מיון בתוך כל קטגוריה</p>
+          <Segmented size="sm" name="מיון" value={sort} onChange={onSort} options={SORTS} className="mb-3.5" />
+          <p className="mb-1.5 text-[11.5px] font-medium text-mute/60">קטגוריות</p>
           <div className="grid grid-cols-4 gap-1.5 pb-1" role="listbox" aria-multiselectable="true" aria-label="קטגוריות" data-testid="category-menu">
             {counts.map(([key]) => {
               const sel = chosen.has(key);
