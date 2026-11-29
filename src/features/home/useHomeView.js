@@ -18,6 +18,6 @@ export function useHomeView(coupons, alertDays, categories, query, soonOnly = fa
     const counts = categoryCounts(active, categories);
     const chosen = new Set([...cats].filter((k) => counts.some(([c]) => c === k)));
     const shown = searchCoupons(filterByCategories(soon ? active.filter((c) => isExpiringSoon(c, alertDays)) : active, chosen), query);
-    return { active, summary, soon, categoryCounts: counts, cats: chosen, groups: groupByCategory(shown, categories, sort), shownCount: shown.length };
+    return { active, summary, soon, categoryCounts: counts, cats: chosen, groups: groupByCategory(shown, categories, sort, chosen), shownCount: shown.length };
   }, [active, alertDays, categories, query, soonOnly, cats, sort]);
 }

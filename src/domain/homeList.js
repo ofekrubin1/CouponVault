@@ -67,17 +67,26 @@ export function sortItems(items, sort = DEFAULT_SORT) {
   return clusterByBrand(items);
 }
 
+/** The groups a coupon belongs to: every category it has, or NO_CATEGORY. */
+const groupKeys = (c) => {
+  const cats = couponCategories(c);
+  return cats.length ? [...new Set(cats)] : [NO_CATEGORY];
+};
+
 /**
- * [{ category, items }]: each coupon once, under its first category (NO_CATEGORY when it has none).
+ * [{ category, items }]: each coupon under every one of its categories (NO_CATEGORY when it has none).
+ * `only`: just these groups (a Set; empty = all), so filtering by one tag doesn't repeat a coupon under its others.
  * Groups follow `order` (the family's categories), then categories it doesn't list (A→Z), then כללי, then
  * no category. Inside a group the coupons follow `sort` (see sortItems; by default the same chain together).
  */
-export function groupByCategory(coupons, order = [], sort = DEFAULT_SORT) {
+export function groupByCategory(coupons, order = [], sort = DEFAULT_SORT, only = new Set()) {
   const groups = new Map();
   for (const c of coupons) {
-    const k = couponCategories(c)[0] || NO_CATEGORY;
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(c);
+    for (const k of groupKeys(c)) {
+      if (only.size && !only.has(k)) continue;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(c);
+    }
   }
   const rank = (k) => (k === NO_CATEGORY ? 3 : k === GENERAL_CATEGORY ? 2 : order.includes(k) ? 0 : 1);
   return [...groups.entries()]
@@ -85,9 +94,9 @@ export function groupByCategory(coupons, order = [], sort = DEFAULT_SORT) {
     .map(([category, items]) => ({ category, items: sortItems(items, sort) }));
 }
 
-/** [[category, count], ...] exactly like the list's groups (first category, same order), for the filter. */
+/** [[category, count], ...] exactly like the list's groups (same order), for the filter. */
 export const categoryCounts = (coupons, order = []) => groupByCategory(coupons, order).map((g) => [g.category, g.items.length]);
 
-/** Coupons whose group (first category, or NO_CATEGORY) is one of the chosen; with none chosen, all of them. */
+/** Coupons with any of the chosen categories (or NO_CATEGORY), each once; with none chosen, all of them. */
 export const filterByCategories = (coupons, cats) =>
-  cats.size ? coupons.filter((c) => cats.has(couponCategories(c)[0] || NO_CATEGORY)) : coupons;
+  cats.size ? coupons.filter((c) => groupKeys(c).some((k) => cats.has(k))) : coupons;

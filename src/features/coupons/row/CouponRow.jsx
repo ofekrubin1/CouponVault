@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Share2, Trash2 } from 'lucide-react';
 import { cx } from '@/ui';
 import { balanceOf, daysLeft, expiryText, isMoney, isPhysical, urgency } from '@/domain/coupon';
@@ -48,7 +49,8 @@ function Expiry({ coupon, alertDays }) {
  */
 export function CouponRow({ coupon, alertDays, onClick, onDelete }) {
   const swipeable = !!onDelete;
-  const swipe = useSwipeToReveal(coupon.id, REVEAL_W, swipeable);
+  const rowId = useId(); // per row, not per coupon: a coupon has a row under each of its categories
+  const swipe = useSwipeToReveal(rowId, REVEAL_W, swipeable);
   const sharing = useCouponShare(coupon, swipeable && swipe.open); // drawn once the row is open
 
   return (

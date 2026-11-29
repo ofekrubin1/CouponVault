@@ -154,21 +154,29 @@ describe('home list', () => {
     expect(ids(searchCoupons(list, 'cas20'))).toEqual([3]);
     expect(ids(searchCoupons(list, 'ביגוד'))).toEqual([3]);
   });
-  it('groups by the first category: the family order, its own categories, then כללי, then no category', () => {
+  it('groups by every category: the family order, its own categories, then כללי, then no category', () => {
     const groups = groupByCategory(list, ['כללי', 'אוכל', 'סופרמרקט', 'ביגוד', 'רכב']);
     expect(groups.map((g) => g.category)).toEqual(['אוכל', 'ביגוד', 'רכב', 'כללי', NO_CATEGORY]);
-    expect(ids(groups[0].items)).toEqual([1, 2]); // the coupon under כללי + אוכל shows once, under כללי
+    expect(ids(groups[0].items)).toEqual([1, 2, 5]); // the coupon with כללי + אוכל is under both
     expect(ids(groups[3].items)).toEqual([5]);
+  });
+  // Regression: a coupon tagged ביגוד + תום appeared only under its first category, never under תום.
+  it('a coupon is under each of its categories; with a filter, only the chosen groups show', () => {
+    const tagged = [{ id: 'x', categories: ['ביגוד', 'תום'] }];
+    const order = ['ביגוד', 'תום'];
+    expect(groupByCategory(tagged, order).map((g) => [g.category, ids(g.items)])).toEqual([['ביגוד', ['x']], ['תום', ['x']]]);
+    expect(groupByCategory(tagged, order, 'chain', new Set(['תום'])).map((g) => g.category)).toEqual(['תום']);
   });
   it('a category the family no longer has still gets its group, before כללי', () => {
     const groups = groupByCategory(list, ['כללי', 'אוכל', 'סופרמרקט', 'ביגוד']);
     expect(groups.map((g) => g.category)).toEqual(['אוכל', 'ביגוד', 'רכב', 'כללי', NO_CATEGORY]);
   });
-  it('counts per category, like the list groups (first category), in the same order', () =>
-    expect(categoryCounts(list, ['כללי', 'אוכל', 'סופרמרקט', 'ביגוד', 'רכב'])).toEqual([['אוכל', 2], ['ביגוד', 1], ['רכב', 1], ['כללי', 1], [NO_CATEGORY, 1]]));
-  it('filters by any of the chosen categories (first category, like the groups); none chosen = everything', () => {
-    expect(ids(filterByCategories(list, new Set(['אוכל', NO_CATEGORY])))).toEqual([1, 2, 4]);
-    expect(ids(filterByCategories(list, new Set(['כללי'])))).toEqual([5]); // 5 is כללי + אוכל: it sits under כללי
+  it('counts per category, like the list groups, in the same order', () =>
+    expect(categoryCounts(list, ['כללי', 'אוכל', 'סופרמרקט', 'ביגוד', 'רכב'])).toEqual([['אוכל', 3], ['ביגוד', 1], ['רכב', 1], ['כללי', 1], [NO_CATEGORY, 1]]));
+  it('filters by any category of the coupon, each coupon once; none chosen = everything', () => {
+    expect(ids(filterByCategories(list, new Set(['אוכל', NO_CATEGORY])))).toEqual([1, 2, 4, 5]);
+    expect(ids(filterByCategories(list, new Set(['כללי'])))).toEqual([5]);
+    expect(ids(filterByCategories(list, new Set(['כללי', 'אוכל'])))).toEqual([1, 2, 5]); // in both: still once
     expect(ids(filterByCategories(list, new Set()))).toEqual([1, 2, 3, 4, 5, 6]);
   });
   it('inside a group, coupons of the same chain sit together; chains ordered by their soonest coupon, dates kept inside', () => {

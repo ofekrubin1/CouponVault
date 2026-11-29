@@ -18,21 +18,23 @@ test('T47 a coupon can have several categories and is found under each', async (
   await chooseType(s, 'אחר');
   await s.getByLabel('קוד / מספר שובר').fill('C-100');
   await s.getByTestId('coupon-save').click();
-  await expect(page.locator('[data-testid="coupon-group"][data-category="אוכל"]')).toContainText('ערב בחוץ'); // its first category
+  await expect(page.locator('[data-testid="coupon-group"][data-category="אוכל"]')).toContainText('ערב בחוץ');
+  await expect(page.locator('[data-testid="coupon-group"][data-category="כללי"]')).toContainText('ערב בחוץ'); // under both
   await expect.poll(async () => (await serverCoupons(page, familyId))[0]?.categories).toEqual(['אוכל', 'כללי']);
 
   // a coupon saved with an old built-in category shows under the new one
   await seed(page, familyId, [{ title: 'רק אופנה', store: 'x', type: 'other', category: 'אופנה' }]);
-  // on the home screen each coupon shows once, under its first category; search finds it by any of them
+  // on the home screen a coupon shows under each of its categories; search finds it by any of them
   await expect(page.locator('[data-testid="coupon-group"][data-category="אוכל"]').getByTestId('coupon-ticket')).toHaveCount(1);
   await expect(page.locator('[data-testid="coupon-group"][data-category="ביגוד"]')).toContainText('רק אופנה');
   await page.getByRole('searchbox', { name: 'חיפוש' }).fill('כללי');
   const list = page.getByTestId('coupon-list').getByTestId('coupon-ticket');
-  await expect(list).toHaveCount(1);
-  await expect(list.first()).toHaveAttribute('data-title', 'ערב בחוץ');
+  await expect(list).toHaveCount(2); // the same coupon, under אוכל and under כללי
+  expect(await list.evaluateAll((els) => els.map((e) => e.dataset.title))).toEqual(['ערב בחוץ', 'ערב בחוץ']);
   await page.getByRole('button', { name: 'נקה חיפוש' }).click();
 
-  const d = await openTicket(page, 'ערב בחוץ');
+  await ticket(page, 'ערב בחוץ').first().click();
+  const d = sheet(page, 'ערב בחוץ');
   await expect(d.getByTestId('hero-categories').locator('span')).toHaveCount(2);
 });
 

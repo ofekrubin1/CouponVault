@@ -321,3 +321,45 @@ test('T94 the order inside the categories can be chosen in the filter sheet, is 
   await expect.poll(titles).toEqual(['מק ישן', 'מק חדש', 'שובר 100', 'שובר 300']);
   await expect(filter).not.toHaveAttribute('data-active', 'true');
 });
+
+// Regression: a coupon tagged "ביגוד" and "תום" never appeared under "תום", with or without the filter.
+test('T96 a coupon appears under each of its categories, the filter finds it by any, and totals count it once', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await seed(page, familyId, [
+    { title: 'חולצה לתום', store: 'a', categories: ['ביגוד', 'תום'], category: 'ביגוד', type: 'money', value: 100 },
+    { title: 'מכנסיים', store: 'b', categories: ['ביגוד'], category: 'ביגוד', type: 'money', value: 50 },
+  ]);
+  const group = (c) => page.locator(`[data-testid="coupon-group"][data-category="${c}"]`);
+  await expect(group('ביגוד').getByTestId('coupon-ticket')).toHaveCount(2);
+  await expect(group('תום').getByTestId('coupon-ticket')).toHaveCount(1);
+  await expect(group('תום')).toContainText('חולצה לתום');
+  // the totals count it once
+  await expect(page.getByTestId('summary-balance')).toHaveText('₪150');
+  await expect(page.getByTestId('summary-card')).toContainText('ב-2 קופונים');
+
+  // swiping one of its two rows open closes the other
+  const swipe = async (row) => {
+    const b = await row.getByTestId('coupon-ticket').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2 - 180, b.y + b.height / 2, { steps: 8 });
+    await page.mouse.up();
+  };
+  const rowIn = (c) => group(c).locator('[data-testid="coupon-row"][data-title="חולצה לתום"]');
+  await swipe(rowIn('ביגוד'));
+  await expect(rowIn('ביגוד').getByTestId('swipe-actions')).toHaveAttribute('aria-hidden', 'false');
+  await swipe(rowIn('תום'));
+  await expect(rowIn('תום').getByTestId('swipe-actions')).toHaveAttribute('aria-hidden', 'false');
+  await expect(rowIn('ביגוד').getByTestId('swipe-actions')).toHaveAttribute('aria-hidden', 'true');
+
+  // filtering by תום shows only that group; with both chosen the coupon still counts once
+  await page.getByTestId('category-filter').click();
+  const s = page.getByRole('dialog', { name: 'סינון לפי קטגוריה' });
+  await s.locator('[data-category="תום"]').click();
+  await expect(page.getByTestId('coupon-group')).toHaveCount(1);
+  await expect(group('תום')).toContainText('חולצה לתום');
+  await expect(s.getByRole('button', { name: 'הצג 1 קופונים' })).toBeVisible();
+  await s.locator('[data-category="ביגוד"]').click();
+  await expect(page.getByTestId('coupon-group')).toHaveCount(2);
+  await expect(s.getByRole('button', { name: 'הצג 2 קופונים' })).toBeVisible();
+});
