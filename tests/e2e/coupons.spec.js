@@ -334,7 +334,12 @@ test('T95 "add and duplicate" saves the coupon and opens the next one filled in,
   await s.locator('#expiry').fill('2031-04-01');
   await s.getByLabel('קוד / מספר שובר').fill('AR-001');
   await s.getByTestId('coupon-save-duplicate').click();
-  await expect(page.getByRole('status')).toHaveText('נשמר. הזינו את הקוד של הקופון הבא');
+  const hint = page.getByRole('status');
+  await expect(hint).toHaveText('נשמר. הזינו את הקוד של הקופון הבא');
+  // it stays longer than a usual message (about 2.4s), then fades out
+  await page.waitForTimeout(3500);
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveCount(0, { timeout: 4000 });
   // the next one: everything but the code, the cursor already in the code field
   s = sheet(page, 'קופון חדש');
   await expect(s.getByLabel('שם הקופון')).toHaveValue('שובר 50 לארומה');

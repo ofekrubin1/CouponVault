@@ -4,17 +4,25 @@ import { CircleCheck, CircleAlert } from 'lucide-react';
 import { cx } from './cx';
 
 const ToastCtx = createContext(() => {});
+const FADE_MS = 450;
 
-/** toast(text, 'ok' | 'error') */
+/** toast(text, 'ok' | 'error', { duration }) — fades out at the end. */
 export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
   const timer = useRef(0);
-  const show = useCallback((text, type = 'ok') => {
+  const fade = useRef(0);
+  const show = useCallback((text, type = 'ok', { duration } = {}) => {
     clearTimeout(timer.current);
-    setToast({ text, type, key: Date.now() });
-    timer.current = setTimeout(() => setToast(null), type === 'error' ? 3800 : 2400);
+    clearTimeout(fade.current);
+    setToast({ text, type, key: Date.now(), leaving: false });
+    const ms = duration ?? (type === 'error' ? 3800 : 2400);
+    // fade out, then remove
+    timer.current = setTimeout(() => {
+      setToast((t) => t && { ...t, leaving: true });
+      fade.current = setTimeout(() => setToast(null), FADE_MS);
+    }, ms);
   }, []);
 
   return (
@@ -26,8 +34,10 @@ export function ToastProvider({ children }) {
             <div
               key={toast.key}
               role="status"
+              style={{ transitionDuration: `${FADE_MS}ms` }}
               className={cx(
-                'flex max-w-full animate-toast items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-medium text-white shadow-pop backdrop-blur-xl',
+                'flex max-w-full animate-toast items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm font-medium text-white shadow-pop backdrop-blur-xl transition-[opacity,transform] ease-out',
+                toast.leaving && '-translate-y-1.5 opacity-0',
                 toast.type === 'error' ? 'bg-danger/85' : 'bg-accent/90',
               )}
             >

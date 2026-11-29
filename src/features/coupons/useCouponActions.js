@@ -71,7 +71,7 @@ export function useCouponActions(family, user) {
           toast(message || 'השינויים נשמרו');
         } else {
           id = addCoupon(family.id, user, { ...data, ...flag });
-          toast(message || 'הקופון נוסף');
+          toast(message || 'הקופון נוסף', 'ok', message ? { duration: 5000 } : undefined); // a hint stays longer
         }
         if (photo?.set) savePhoto(family.id, id, photo.set);
         else if (photo?.remove) removePhoto(family.id, id);

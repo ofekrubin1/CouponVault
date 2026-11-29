@@ -304,10 +304,11 @@ test('T94 the order inside the categories can be chosen in the filter sheet, is 
   await expect.poll(titles).toEqual(['מק ישן', 'מק חדש', 'שובר 100', 'שובר 300']);
   await filter.click();
   await expect(sheetEl.getByRole('radio', { name: 'רשת' })).toHaveAttribute('aria-checked', 'true');
-  await sheetEl.getByRole('radio', { name: 'סכום' }).click();
+  await sheetEl.getByRole('radio', { name: '₪ מהגבוה' }).click();
   await expect.poll(titles).toEqual(['שובר 300', 'שובר 100', 'מק ישן', 'מק חדש']);
-  await sheetEl.getByRole('radio', { name: 'חדשים' }).click();
-  await expect.poll(titles).toEqual(['מק חדש', 'שובר 100', 'שובר 300', 'מק ישן']);
+  await sheetEl.getByRole('radio', { name: '₪ מהנמוך' }).click();
+  await expect.poll(titles).toEqual(['שובר 100', 'שובר 300', 'מק ישן', 'מק חדש']);
+  await expect(sheetEl.getByRole('radio', { name: 'חדשים' })).toHaveCount(0);
   await sheetEl.getByRole('radio', { name: 'תפוגה' }).click();
   await expect.poll(titles).toEqual(['מק ישן', 'שובר 100', 'מק חדש', 'שובר 300']);
   await page.goBack();

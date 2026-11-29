@@ -195,18 +195,18 @@ describe('home list', () => {
       { id: 'buy300', store: 'Buyme', type: 'money', value: 400, balance: 300, createdAt: '2026-10-01T10:00:00Z' },
       { id: 'pending', store: 'KSP', type: 'money', value: 50, createdAt: null }, // just added, the server time on its way
     ];
-    it('offers four: by chain (default), by expiry, by amount, newest first', () =>
-      expect(SORTS.map((s) => s.key)).toEqual(['chain', 'expiry', 'value', 'recent']));
+    it('offers four: by chain (default), by expiry, by amount highest first, by amount lowest first', () =>
+      expect(SORTS.map((s) => s.key)).toEqual(['chain', 'expiry', 'value-desc', 'value-asc']));
     it('by chain: the same chain together, dates kept inside', () =>
       expect(ids(sortItems(items, 'chain'))).toEqual(['mc', 'mc2', 'buy100', 'buy300', 'pct', 'pending']));
     it('by expiry: as handed over', () => expect(ids(sortItems(items, 'expiry'))).toEqual(['mc', 'buy100', 'pct', 'mc2', 'buy300', 'pending']));
-    it('by amount: the most money left first, then percent, then the rest (in date order)', () =>
-      expect(ids(sortItems(items, 'value'))).toEqual(['buy300', 'buy100', 'pending', 'pct', 'mc', 'mc2']));
-    it('newest first (one just added comes first)', () =>
-      expect(ids(sortItems(items, 'recent'))).toEqual(['pending', 'mc2', 'buy100', 'pct', 'mc', 'buy300']));
+    it('by amount, highest first: money (most left first), then percent, then the rest (in date order)', () =>
+      expect(ids(sortItems(items, 'value-desc'))).toEqual(['buy300', 'buy100', 'pending', 'pct', 'mc', 'mc2']));
+    it('by amount, lowest first: money (least left first), then percent, the rest still last', () =>
+      expect(ids(sortItems(items, 'value-asc'))).toEqual(['pending', 'buy100', 'buy300', 'pct', 'mc', 'mc2']));
     it('an unknown sort falls back to by chain', () => expect(ids(sortItems(items, 'nope'))).toEqual(ids(sortItems(items, 'chain'))));
     it('the groups use the chosen sort', () => {
-      const [g] = groupByCategory(items.map((c) => ({ ...c, category: 'כללי' })), [], 'value');
+      const [g] = groupByCategory(items.map((c) => ({ ...c, category: 'כללי' })), [], 'value-desc');
       expect(ids(g.items)).toEqual(['buy300', 'buy100', 'pending', 'pct', 'mc', 'mc2']);
     });
   });

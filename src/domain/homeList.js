@@ -41,31 +41,29 @@ export function clusterByBrand(coupons) {
 export const SORTS = [
   { key: 'chain', label: 'רשת' },
   { key: 'expiry', label: 'תפוגה' },
-  { key: 'value', label: 'סכום' },
-  { key: 'recent', label: 'חדשים' },
+  { key: 'value-desc', label: '₪ מהגבוה' },
+  { key: 'value-asc', label: '₪ מהנמוך' },
 ];
 export const DEFAULT_SORT = SORTS[0].key;
 
-const millis = (t) => (t == null ? Infinity : typeof t.toMillis === 'function' ? t.toMillis() : Date.parse(t) || 0);
-
-/** Most money left first, then percent discounts (biggest first), then the rest. */
-const worthRank = (c) => (isMoney(c) ? [0, -balanceOf(c)] : c.type === 'percent' ? [1, -(Number(c.value) || 0)] : [2, 0]);
+/** [group, amount]: money first (what's left), then percent discounts, then coupons without an amount. */
+const worth = (c) => (isMoney(c) ? [0, balanceOf(c)] : c.type === 'percent' ? [1, Number(c.value) || 0] : [2, 0]);
 
 /**
  * Coupons of one category in the chosen order. Expects them sorted by expiry (ties keep that order):
- * 'chain' the same chain together · 'expiry' as they come · 'value' by amount · 'recent' newest first
- * (one just added, whose server time is still on its way, counts as newest).
+ * 'chain' the same chain together · 'expiry' as they come · 'value-desc' / 'value-asc' by amount, highest or
+ * lowest first (coupons without an amount come last either way).
  */
 export function sortItems(items, sort = DEFAULT_SORT) {
   if (sort === 'expiry') return items;
-  if (sort === 'value') {
+  if (sort === 'value-desc' || sort === 'value-asc') {
+    const dir = sort === 'value-desc' ? -1 : 1;
     return [...items].sort((a, b) => {
-      const [ra, va] = worthRank(a);
-      const [rb, vb] = worthRank(b);
-      return ra - rb || va - vb;
+      const [ga, va] = worth(a);
+      const [gb, vb] = worth(b);
+      return ga - gb || dir * (va - vb);
     });
   }
-  if (sort === 'recent') return [...items].sort((a, b) => millis(b.createdAt) - millis(a.createdAt) || 0); // (two just-added: NaN → keep order)
   return clusterByBrand(items);
 }
 
