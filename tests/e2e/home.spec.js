@@ -363,3 +363,41 @@ test('T96 a coupon appears under each of its categories, the filter finds it by 
   await expect(page.getByTestId('coupon-group')).toHaveCount(2);
   await expect(s.getByRole('button', { name: 'הצג 2 קופונים' })).toBeVisible();
 });
+
+test('T97 a coupon with several categories is marked in each row with where else it is; the row stays compact', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await seed(page, familyId, [
+    { title: 'שתיים', store: 'a', categories: ['ביגוד', 'תום'], category: 'ביגוד', type: 'money', value: 100 },
+    { title: 'שלוש', store: 'b', categories: ['אוכל', 'תום', 'מתנות'], category: 'אוכל', type: 'money', value: 50 },
+    { title: 'אחת', store: 'c', categories: ['ביגוד'], category: 'ביגוד', type: 'money', value: 70 },
+    { title: 'קופון עם שם ארוך מאוד שלא נכנס בשורה אחת', store: 'd', categories: ['סופרמרקט', 'קטגוריה עם שם ארוך במיוחד'], category: 'סופרמרקט', type: 'money', value: 1250 },
+  ]);
+  const row = (cat, title) => page.locator(`[data-testid="coupon-group"][data-category="${cat}"] [data-testid="coupon-ticket"][data-title="${title}"]`);
+  const tag = (cat, title) => row(cat, title).getByTestId('also-in');
+  // each row names the other category
+  await expect(tag('ביגוד', 'שתיים')).toHaveText('תום');
+  await expect(tag('תום', 'שתיים')).toHaveText('ביגוד');
+  // three: one name and how many more
+  await expect(tag('אוכל', 'שלוש')).toHaveText(/תום\s*\+1/);
+  await expect(tag('תום', 'שלוש')).toHaveText(/אוכל\s*\+1/);
+  // a single category: no mark
+  await expect(row('ביגוד', 'אחת')).toBeVisible();
+  await expect(tag('ביגוד', 'אחת')).toHaveCount(0);
+
+  // the mark doesn't make the row taller, and long names never push the amount out or cover it
+  const plain = await row('ביגוד', 'אחת').boundingBox();
+  const marked = await row('ביגוד', 'שתיים').boundingBox();
+  expect(Math.abs(marked.height - plain.height)).toBeLessThanOrEqual(1);
+  const long = row('סופרמרקט', 'קופון עם שם ארוך מאוד שלא נכנס בשורה אחת');
+  const [box, t, amount, name] = [
+    await long.boundingBox(),
+    await long.getByTestId('also-in').boundingBox(),
+    await long.getByText('₪1,250').boundingBox(),
+    await long.getByTestId('row-title').boundingBox(),
+  ];
+  expect(Math.abs(box.height - plain.height)).toBeLessThanOrEqual(1);
+  expect(amount.x).toBeGreaterThanOrEqual(box.x);
+  expect(amount.x + amount.width).toBeLessThanOrEqual(t.x + 1); // right to left: name · mark · amount
+  expect(t.x + t.width).toBeLessThanOrEqual(name.x + 1);
+  expect(name.width).toBeGreaterThan(70); // the coupon's name still gets real room
+});

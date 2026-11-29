@@ -1,7 +1,8 @@
 import { useId } from 'react';
-import { Share2, Trash2 } from 'lucide-react';
+import { Share2, Tag, Trash2 } from 'lucide-react';
 import { cx } from '@/ui';
 import { balanceOf, daysLeft, expiryText, isMoney, isPhysical, urgency } from '@/domain/coupon';
+import { otherCategories } from '@/domain/homeList';
 import { displayStore } from '@/domain/links';
 import { formatDate, money } from '@/domain/format';
 import { BrandLogo } from '../BrandLogo';
@@ -43,11 +44,33 @@ function Expiry({ coupon, alertDays }) {
   );
 }
 
+/** A quiet mark on a coupon that has more categories: the same coupon is also under these. */
+function AlsoIn({ categories }) {
+  if (!categories.length) return null;
+  const [first, ...rest] = categories;
+  return (
+    <span
+      data-testid="also-in"
+      title={`נמצא גם ב: ${categories.join(', ')}`}
+      className="flex max-w-[84px] shrink-0 items-center gap-1 self-center rounded-full bg-navy/[0.05] px-1.5 text-[10.5px] font-medium leading-4 text-mute/70"
+    >
+      <Tag className="h-2.5 w-2.5 shrink-0" strokeWidth={2} aria-hidden />
+      <span className="truncate">{first}</span>
+      {rest.length > 0 && (
+        <span dir="ltr" className="shrink-0">
+          +{rest.length}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /**
  * A coupon as two compact lines, like a line in a notepad: name and worth, then store · code and expiry.
  * With onDelete it can be swiped either way to reveal share and delete buttons.
+ * `category`: the group this row is in; the coupon's other categories are marked beside its name.
  */
-export function CouponRow({ coupon, alertDays, onClick, onDelete }) {
+export function CouponRow({ coupon, category, alertDays, onClick, onDelete }) {
   const swipeable = !!onDelete;
   const rowId = useId(); // per row, not per coupon: a coupon has a row under each of its categories
   const swipe = useSwipeToReveal(rowId, REVEAL_W, swipeable);
@@ -107,7 +130,12 @@ export function CouponRow({ coupon, alertDays, onClick, onDelete }) {
           <BrandLogo coupon={coupon} size={30} />
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-2">
-              <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold text-ink">{coupon.title}</span>
+              <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                <span className="min-w-0 truncate text-[14.5px] font-semibold text-ink" data-testid="row-title">
+                  {coupon.title}
+                </span>
+                <AlsoIn categories={otherCategories(coupon, category)} />
+              </span>
               <Worth coupon={coupon} />
             </span>
             <span className="mt-0.5 flex items-baseline gap-2">

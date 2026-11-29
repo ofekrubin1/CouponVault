@@ -74,7 +74,7 @@ export async function seedLocal() {
   const now = new Date();
 
   const families = [
-    { id: 'fam-test', name: 'משפחת בדיקה', members: ['me', 'dana', 'yossi'], code: 'BDKTEST2', custom: ['בית', 'מתנות', 'פארם', 'דלק', 'צעצועים'] }, // 9 categories in all, like a real family
+    { id: 'fam-test', name: 'משפחת בדיקה', members: ['me', 'dana', 'yossi'], code: 'BDKTEST2', custom: ['בית', 'מתנות', 'פארם', 'דלק', 'צעצועים', 'תום'] }, // many categories, like a real family
     { id: 'fam-friends', name: 'חברים לבדיקה', members: ['me', 'yossi'], code: 'FRNTEST3' },
   ];
   for (const f of families) {
@@ -122,7 +122,7 @@ export async function seedLocal() {
     { title: 'תו הזהב', store: 'שופרסל', category: 'סופרמרקט', type: 'money', value: 990, code: '8801-5523-14', format: 'physical', expiry: dayIn(40), notes: 'להביא את הכרטיס לקופה', photo: true },
     { title: 'שובר קניות', store: 'רמי לוי', category: 'סופרמרקט', type: 'money', value: 500, code: 'RL-20931', expiry: dayIn(140) },
     { title: '20% הנחה על הכול', store: 'קסטרו', category: 'ביגוד', type: 'percent', value: 20, code: 'CAS20', expiry: dayIn(55) },
-    { title: 'בגדי תינוקות', store: 'מיננה', category: 'ביגוד', type: 'money', value: 200, code: 'MN-5521', expiry: dayIn(90) },
+    { title: 'בגדי תינוקות', store: 'מיננה', categories: ['ביגוד', 'תום'], type: 'money', value: 200, code: 'MN-5521', expiry: dayIn(90) },
     { title: 'דרים קארד מהעבודה', store: 'דרים קארד', category: 'כללי', type: 'money', value: 300, code: '4580 1123 9987', cvv: '731', expiry: dayIn(100) },
     { title: 'אוזניות', store: 'KSP', category: 'כללי', type: 'money', value: 150, code: 'KSP-5510' },
     // "בית" is the family's own category (an old built-in name: it must stay "בית", never turn into כללי)
@@ -132,7 +132,7 @@ export async function seedLocal() {
     { title: 'מתנות קטנות', store: 'Flying Tiger', category: 'מתנות', type: 'money', value: 100, code: 'FT-3020', expiry: dayIn(12) },
     { title: 'שובר טיפוח', store: 'סופר פארם', category: 'פארם', type: 'money', value: 150, code: 'SP-7781', expiry: dayIn(80) },
     { title: 'תדלוק', store: 'פז', category: 'דלק', type: 'money', value: 200, code: 'PZ-1209', expiry: dayIn(120) },
-    { title: 'משחק לגן', store: 'טויס אר אס', category: 'צעצועים', type: 'money', value: 120, code: 'TR-5520', expiry: dayIn(65) },
+    { title: 'משחק לגן', store: 'טויס אר אס', categories: ['צעצועים', 'תום', 'מתנות'], type: 'money', value: 120, code: 'TR-5520', expiry: dayIn(65) },
     // archive: one expired, one used up
     { title: 'סרט זוגי', store: 'הוט סינמה', category: 'כללי', type: 'other', code: 'HC-1180', expiry: dayIn(-5) },
     { title: 'פיצה משפחתית', store: 'דומינוס', category: 'אוכל', type: 'money', value: 120, balance: 0, code: 'DOM-4410', status: 'used', usedAt: ago(3), usedByName: USERS.yossi.name,

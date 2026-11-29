@@ -5,7 +5,7 @@ import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField, 
 import { couponCategories, resolveCategories, withFamilyCategories } from '@/domain/coupon';
 import { isUrl, urlHost, displayStore, splitLinks } from '@/domain/links';
 import { brandDomain, brandDomainOf, logoUrl, logoSources, isOwnLogo, isWideLogo, BRAND_LIST, searchBrands } from '@/domain/brands';
-import { searchCoupons, groupByCategory, categoryCounts, filterByCategories, clusterByBrand, sortItems, SORTS } from '@/domain/homeList';
+import { searchCoupons, groupByCategory, categoryCounts, filterByCategories, clusterByBrand, sortItems, SORTS, otherCategories } from '@/domain/homeList';
 import { normalizeInviteCode, familyCategories, membersOf, pickCurrentFamily, inviteMessage, alertDaysFor, inviteExpiry, isInviteExpired } from '@/domain/family';
 import { NO_CATEGORY, DEFAULT_CATEGORIES } from '@/domain/constants';
 
@@ -166,6 +166,13 @@ describe('home list', () => {
     const order = ['ביגוד', 'תום'];
     expect(groupByCategory(tagged, order).map((g) => [g.category, ids(g.items)])).toEqual([['ביגוד', ['x']], ['תום', ['x']]]);
     expect(groupByCategory(tagged, order, 'chain', new Set(['תום'])).map((g) => g.category)).toEqual(['תום']);
+  });
+  it('a row knows the other categories its coupon is also under', () => {
+    const c = { categories: ['ביגוד', 'תום', 'מתנות'] };
+    expect(otherCategories(c, 'ביגוד')).toEqual(['תום', 'מתנות']);
+    expect(otherCategories(c, 'תום')).toEqual(['ביגוד', 'מתנות']);
+    expect(otherCategories({ categories: ['ביגוד'] }, 'ביגוד')).toEqual([]);
+    expect(otherCategories({}, NO_CATEGORY)).toEqual([]);
   });
   it('a category the family no longer has still gets its group, before כללי', () => {
     const groups = groupByCategory(list, ['כללי', 'אוכל', 'סופרמרקט', 'ביגוד']);

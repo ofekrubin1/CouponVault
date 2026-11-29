@@ -172,7 +172,7 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
             </h2>
             <div className="divide-y divide-navy/[0.05]">
               {items.map((c) => (
-                <CouponRow key={c.id} coupon={c} alertDays={alertDays} onClick={() => onOpen(c)} onDelete={onDelete} />
+                <CouponRow key={c.id} coupon={c} category={category} alertDays={alertDays} onClick={() => onOpen(c)} onDelete={onDelete} />
               ))}
             </div>
           </section>

@@ -73,6 +73,9 @@ const groupKeys = (c) => {
   return cats.length ? [...new Set(cats)] : [NO_CATEGORY];
 };
 
+/** The other categories a coupon is also under, for its row in the `here` group. */
+export const otherCategories = (c, here) => groupKeys(c).filter((k) => k !== here);
+
 /**
  * [{ category, items }]: each coupon under every one of its categories (NO_CATEGORY when it has none).
  * `only`: just these groups (a Set; empty = all), so filtering by one tag doesn't repeat a coupon under its others.
