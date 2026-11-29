@@ -26,11 +26,11 @@ export async function stubClipboard(page) {
 }
 
 /** Opens the app and signs in as a fresh user (Auth emulator, no Google popup). */
-export async function login(page, { name = 'דנה כהן', email, path = '/' } = {}) {
+export async function login(page, { name = 'דנה כהן', email, path = '/', photo } = {}) {
   const mail = email || `u-${uniq()}@test.dev`;
   await page.goto(path);
   await page.waitForFunction(() => !!window.__cv);
-  const uid = await page.evaluate(([e, n]) => window.__cv.login(e, n), [mail, name]);
+  const uid = await page.evaluate(([e, n, ph]) => window.__cv.login(e, n, ph), [mail, name, photo]);
   return { email: mail, name, uid };
 }
 

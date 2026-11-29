@@ -8,11 +8,11 @@ window.__cv = {
   auth,
   db,
   data,
-  async login(email, name) {
+  async login(email, name, photo) {
     // The Auth emulator accepts an unsigned Google ID token.
     const cred = GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, name, email_verified: true }));
     const { user } = await signInWithCredential(auth, cred);
-    if (name && user.displayName !== name) await updateProfile(user, { displayName: name });
+    if ((name && user.displayName !== name) || photo) await updateProfile(user, { displayName: name, ...(photo ? { photoURL: photo } : {}) });
     return user.uid;
   },
   logout: () => signOut(auth),

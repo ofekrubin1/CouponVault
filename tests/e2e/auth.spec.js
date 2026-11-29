@@ -35,3 +35,26 @@ test('T87 a phone that had the Face ID lock on opens straight into the app', asy
   await expect(page.getByText('CouponVault נעול')).toHaveCount(0);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('cv-lock')))).toEqual([]);
 });
+
+// Regression: when the Google profile picture didn't load (an expired link, Google refusing it for a while, no
+// connection), the avatar that opens Settings showed nothing at all, so there was nothing to tap.
+test('T92 the avatar falls back to the initial when the profile picture fails to load', async ({ page }) => {
+  await page.route('**/broken-photo.png', (route) => route.fulfill({ status: 403, body: '' }));
+  await login(page, { name: 'אופק', photo: 'https://lh3.googleusercontent.com/broken-photo.png' });
+  await page.reload(); // the app picks up the photo from the profile
+  await createFamily(page);
+  const avatar = page.getByRole('button', { name: 'הגדרות חשבון' });
+  await expect(avatar).toBeVisible();
+  await expect(avatar).toHaveText('א');
+  await avatar.click();
+  await expect(page.getByRole('heading', { name: 'ניהול' })).toBeVisible();
+});
+
+test('T93 a profile picture that loads is shown as is', async ({ page }) => {
+  // (served by the app itself: the Windows test WebKit won't draw a stubbed image from another site)
+  await login(page, { name: 'אופק', photo: 'http://127.0.0.1:5180/icon-192.png' });
+  await page.reload();
+  await createFamily(page);
+  const img = page.getByRole('button', { name: 'הגדרות חשבון' }).locator('img');
+  await expect.poll(() => img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+});

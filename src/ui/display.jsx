@@ -1,4 +1,5 @@
 // Small presentational pieces: icon tile, avatar, spinner, empty state, page header, switch, chips.
+import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { cx } from './cx';
 
@@ -16,9 +17,20 @@ export function IconTile({ icon: Icon, tone = 'navy', size = 40, className }) {
   );
 }
 
+/** The person's photo; their initial when there's none or it fails to load (an expired Google link, offline…). */
 export function Avatar({ name, photo, size = 36 }) {
-  if (photo) {
-    return <img src={photo} alt="" referrerPolicy="no-referrer" className="shrink-0 rounded-full object-cover shadow-btn2 ring-2 ring-white" style={{ width: size, height: size }} />;
+  const [failed, setFailed] = useState(null); // the photo URL that failed
+  if (photo && failed !== photo) {
+    return (
+      <img
+        src={photo}
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(photo)}
+        className="shrink-0 rounded-full object-cover shadow-btn2 ring-2 ring-white"
+        style={{ width: size, height: size }}
+      />
+    );
   }
   return (
     <span
