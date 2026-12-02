@@ -365,3 +365,78 @@ test('T95 "add and duplicate" saves the coupon and opens the next one filled in,
   await d.getByRole('button', { name: 'עריכה' }).click();
   await expect(sheet(page, 'עריכת קופון').getByTestId('coupon-save-duplicate')).toHaveCount(0);
 });
+
+test('T98 adding a voucher whose code the family already has asks first (any store, the archive too)', async ({ page }) => {
+  const { familyId } = await setup(page);
+  const at = new Date().toISOString();
+  await seed(page, familyId, [
+    { title: 'שובר Buyme', store: 'Buyme', type: 'money', value: 100, code: 'BM-48213' },
+    { title: 'תו שנוצל', store: 'שופרסל', type: 'money', value: 200, balance: 0, code: '8801-5523', status: 'used', usedAt: at, usedByName: 'דנה' },
+  ]);
+  const ask = page.getByRole('alertdialog', { name: 'קוד השובר כבר קיים' });
+  const fill = async (s, title, store, code) => {
+    await s.getByLabel('שם הקופון').fill(title);
+    await s.getByLabel('איפה אפשר לממש').fill(store);
+    await s.locator('#value').fill('50');
+    await s.getByLabel('קוד / מספר שובר').fill(code);
+  };
+  await page.getByTestId('fab-add').click();
+  let s = sheet(page, 'קופון חדש');
+  // another store, the same code typed differently
+  await fill(s, 'שובר אחר', 'ארומה', 'bm 48213');
+  await s.getByTestId('coupon-save').click();
+  await expect(ask).toContainText('שובר Buyme');
+  await expect(ask).toContainText('Buyme');
+  // back to the form, on the code
+  await ask.getByRole('button', { name: 'חזרה לעריכה' }).click();
+  await expect(s).toBeVisible();
+  await expect(s.getByLabel('קוד / מספר שובר')).toBeFocused();
+  // add anyway
+  await s.getByTestId('coupon-save').click();
+  await ask.getByRole('button', { name: 'הוספה בכל זאת' }).click();
+  await expect(s).toBeHidden();
+  await expect.poll(async () => (await serverCoupons(page, familyId)).length).toBe(3);
+
+  // a code from the archive: says it was already used
+  await page.getByTestId('fab-add').click();
+  s = sheet(page, 'קופון חדש');
+  await fill(s, 'תו חדש', 'שופרסל', '88015523');
+  await s.getByTestId('coupon-save').click();
+  await expect(ask).toContainText('תו שנוצל');
+  await expect(ask).toContainText('מומש');
+  await ask.getByRole('button', { name: 'חזרה לעריכה' }).click();
+  // a new code: saves without asking
+  await s.getByLabel('קוד / מספר שובר').fill('NEW-1');
+  await s.getByTestId('coupon-save').click();
+  await expect(s).toBeHidden();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+  // "add and duplicate", then the same code again: asks
+  await page.getByTestId('fab-add').click();
+  s = sheet(page, 'קופון חדש');
+  await fill(s, 'זוג', 'KSP', 'K-1');
+  await s.getByTestId('coupon-save-duplicate').click();
+  s = sheet(page, 'קופון חדש');
+  await expect(s.getByLabel('קוד / מספר שובר')).toBeFocused();
+  await s.getByLabel('קוד / מספר שובר').fill('K-1');
+  await s.getByTestId('coupon-save').click();
+  await expect(ask).toContainText('זוג');
+  await ask.getByRole('button', { name: 'חזרה לעריכה' }).click();
+  await s.getByRole('button', { name: 'סגור' }).click();
+  await page.getByRole('alertdialog', { name: 'לסגור בלי לשמור?' }).getByRole('button', { name: 'סגירה' }).click();
+
+  // editing: unchanged code saves quietly; changing it to another coupon's code asks
+  const d = await openTicket(page, 'שובר אחר');
+  await d.getByRole('button', { name: 'עריכה' }).click();
+  const f = sheet(page, 'עריכת קופון');
+  await f.getByLabel('שם הקופון').fill('שובר אחר מעודכן');
+  await f.getByTestId('coupon-save').click();
+  await expect(f).toBeHidden();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  const d2 = await openTicket(page, 'שובר אחר מעודכן');
+  await d2.getByRole('button', { name: 'עריכה' }).click();
+  await f.getByLabel('קוד / מספר שובר').fill('NEW-1');
+  await f.getByTestId('coupon-save').click();
+  await expect(ask).toContainText('תו חדש');
+  await expect(ask.getByRole('button', { name: 'שמירה בכל זאת' })).toBeVisible();
+});

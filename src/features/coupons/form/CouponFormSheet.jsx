@@ -8,14 +8,16 @@ import { CategoryPicker } from './CategoryPicker';
 import { CvvField } from './CvvField';
 import { StoreInput } from './StoreInput';
 import { useCouponForm } from './useCouponForm';
-import { duplicateForm } from '@/domain/couponForm';
+import { duplicateForm, findSameCode } from '@/domain/couponForm';
+import { isExpired, isUsed } from '@/domain/coupon';
+import { displayStore } from '@/domain/links';
 import { PhotoButton, usePhotoField } from '../photo/PhotoButton';
 
 /**
  * Add / edit a coupon. Errors show next to their field and the form scrolls to the first one.
  * Adding also offers "add and duplicate": save, and open a new form already filled in, ready for the next code.
  */
-export function CouponFormSheet({ coupon, family, user, categories, stores, onClose, prefill, onDuplicate }) {
+export function CouponFormSheet({ coupon, family, user, categories, stores, coupons = [], onClose, prefill, onDuplicate }) {
   const editing = !!coupon;
   const actions = useCouponActions(family, user);
   const body = useRef(null);
@@ -36,6 +38,23 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, onCl
   const save = (again = false) =>
     submit(
       async (data) => {
+        // the same voucher twice? Any coupon of the family (any store, the archive too) with this code. When
+        // editing, only if the code was changed.
+        const same = !editing || data.code !== (coupon.code || '') ? findSameCode(coupons, data.code, coupon?.id) : null;
+        if (same) {
+          const where = same.store ? ` (${displayStore(same.store)})` : '';
+          const state = isUsed(same) ? ', שכבר מומש' : isExpired(same) ? ', שפג תוקפו' : '';
+          const ok = await confirm({
+            title: 'קוד השובר כבר קיים',
+            message: `כבר יש במשפחה שובר עם הקוד הזה: "${same.title}"${where}${state}. ${editing ? 'לשמור' : 'להוסיף'} בכל זאת?`,
+            confirmText: editing ? 'שמירה בכל זאת' : 'הוספה בכל זאת',
+            cancelText: 'חזרה לעריכה',
+          });
+          if (!ok) {
+            body.current?.querySelector('#code')?.focus();
+            return;
+          }
+        }
         // where to use it is optional, but easy to forget: ask before saving without it
         if (!data.store) {
           const ok = await confirm({

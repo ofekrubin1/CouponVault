@@ -91,6 +91,7 @@ export function AppShell({ user, family, families, ready, joinCode, alertDays, p
           user={user}
           categories={categories}
           stores={stores}
+          coupons={coupons || []}
           onClose={sheets.close}
         />
       )}

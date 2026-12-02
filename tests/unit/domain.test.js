@@ -1,7 +1,7 @@
 // Logic that used to live inside components: redemption math, form validation, filters, families.
 import { describe, it, expect } from 'vitest';
 import { planRedemption, rebalance, summarize, isExpiringSoon, balanceOf, balanceAfterUndo } from '@/domain/coupon';
-import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField, duplicateForm } from '@/domain/couponForm';
+import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField, duplicateForm, findSameCode } from '@/domain/couponForm';
 import { couponCategories, resolveCategories, withFamilyCategories } from '@/domain/coupon';
 import { isUrl, urlHost, displayStore, splitLinks } from '@/domain/links';
 import { brandDomain, brandDomainOf, logoUrl, logoSources, isOwnLogo, isWideLogo, BRAND_LIST, searchBrands } from '@/domain/brands';
@@ -50,6 +50,19 @@ describe('balances', () => {
 describe('coupon form', () => {
   const valid = { ...formFromCoupon(null), title: 'שובר', store: 'זארה', value: '200', code: 'Z-1' };
   it('a complete form is valid', () => expect(validateCouponForm(valid)).toEqual({}));
+  it('finds a coupon of the family with the same code, whatever the store; spaces, dashes and case ignored', () => {
+    const family = [
+      { id: 'a', title: 'שובר Buyme', store: 'Buyme', code: 'BM-48213' },
+      { id: 'b', title: 'ישן', store: 'שופרסל', code: '8801 5523 14', status: 'used' },
+      { id: 'c', title: 'בלי קוד', store: 'x', code: '' },
+    ];
+    expect(findSameCode(family, 'bm 48213')?.id).toBe('a');
+    expect(findSameCode(family, '880155-2314')?.id).toBe('b'); // the archive counts too
+    expect(findSameCode(family, 'BM-48214')).toBeNull();
+    expect(findSameCode(family, '')).toBeNull(); // no code (a photo instead): nothing to compare
+    expect(findSameCode(family, ' - ')).toBeNull();
+    expect(findSameCode(family, 'BM-48213', 'a')).toBeNull(); // editing that coupon itself
+  });
   it('"add and duplicate": the next form keeps everything but the code and verification code', () => {
     const f = { ...valid, title: 'שובר 100', store: 'Buyme', categories: ['כללי'], addingCategory: true, newCategory: ' מתנות ', expiry: '2027-01-01', code: 'B-1', hasCvv: true, cvv: '412', notes: 'רק בסניפים' };
     const next = duplicateForm(f);

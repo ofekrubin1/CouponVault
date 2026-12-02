@@ -80,3 +80,16 @@ export function couponFromForm(f, existing = null) {
   if (existing) data.balance = data.type === 'money' ? rebalance(value, existing) : null;
   return data;
 }
+
+/** A code as compared for duplicates: case, spaces and dashes / dots / slashes don't matter. */
+const codeKey = (code) => (code || '').toUpperCase().replace(/[\s\-_./\\]/g, '');
+
+/**
+ * Another coupon of the family (any store, the archive too) with the same code, or null. `excludeId`: the coupon
+ * being edited. An empty code (a photo instead) matches nothing.
+ */
+export function findSameCode(coupons, code, excludeId = null) {
+  const key = codeKey(code);
+  if (!key) return null;
+  return (coupons || []).find((c) => c.id !== excludeId && codeKey(c.code) === key) || null;
+}

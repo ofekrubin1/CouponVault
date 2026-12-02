@@ -74,6 +74,7 @@ export async function chooseType(s, name) {
 }
 
 /** Fill and submit the "new coupon" sheet. */
+let codeN = 0; // a different default code each time: the same code twice asks "already exists?"
 export async function addCoupon(page, c) {
   await page.getByTestId('fab-add').click();
   const s = sheet(page, 'קופון חדש');
@@ -86,7 +87,7 @@ export async function addCoupon(page, c) {
   if (c.type === 'product') await chooseType(s, 'מוצר');
   if (c.value != null) await s.locator('#value').fill(String(c.value));
   if (c.expiry) await s.locator('#expiry').fill(c.expiry);
-  await s.getByLabel('קוד / מספר שובר').fill(c.code || 'TEST-0001');
+  await s.getByLabel('קוד / מספר שובר').fill(c.code || `TEST-${String(++codeN).padStart(4, '0')}`);
   await s.getByTestId('coupon-save').click();
   await expect(s).toBeHidden();
 }
