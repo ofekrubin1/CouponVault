@@ -1,6 +1,7 @@
 import { FamilySection } from './sections/FamilySection';
 import { MembersSection } from './sections/MembersSection';
 import { AlertsSection } from './sections/AlertsSection';
+import { AppearanceSection } from './sections/AppearanceSection';
 import { CategoriesSection } from './sections/CategoriesSection';
 import { FamiliesSection } from './sections/FamiliesSection';
 import { AccountSection } from './sections/AccountSection';
@@ -12,6 +13,7 @@ export function SettingsPage({ user, family, families, alertDays, requests = [] 
       <FamilySection family={family} />
       <MembersSection user={user} family={family} families={families} requests={requests} />
       <AlertsSection user={user} alertDays={alertDays} />
+      <AppearanceSection />
       <CategoriesSection family={family} />
       <FamiliesSection user={user} family={family} families={families} />
       <AccountSection user={user} />

@@ -35,7 +35,7 @@ function JoinRequests({ family, requests }) {
               type="button"
               onClick={() => declineRequest(family.id, r.uid)}
               aria-label={`דחיית ${r.name || 'הבקשה'}`}
-              className="rounded-[10px] border border-white/80 bg-white/70 p-1.5 text-mute/60"
+              className="rounded-[10px] border border-surface/80 bg-surface/70 p-1.5 text-mute/60"
             >
               <X className="h-4 w-4" strokeWidth={2} />
             </button>
@@ -101,7 +101,7 @@ export function MembersSection({ user, family, families, requests = [] }) {
           </li>
         ))}
       </ul>
-      <button type="button" onClick={leave} className="mt-3 w-full rounded-[14px] border border-danger/20 bg-white/60 py-2.5 text-sm font-medium text-danger shadow-btn2">
+      <button type="button" onClick={leave} className="mt-3 w-full rounded-[14px] border border-danger/20 bg-surface/60 py-2.5 text-sm font-medium text-danger shadow-btn2">
         עזיבת המשפחה
       </button>
     </Card>

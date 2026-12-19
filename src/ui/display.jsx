@@ -27,14 +27,14 @@ export function Avatar({ name, photo, size = 36 }) {
         alt=""
         referrerPolicy="no-referrer"
         onError={() => setFailed(photo)}
-        className="shrink-0 rounded-full object-cover shadow-btn2 ring-2 ring-white"
+        className="shrink-0 rounded-full object-cover shadow-btn2 ring-2 ring-surface"
         style={{ width: size, height: size }}
       />
     );
   }
   return (
     <span
-      className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#9AAED6] to-accent-via text-sm font-semibold text-white ring-2 ring-white"
+      className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#9AAED6] to-accent-via text-sm font-semibold text-white ring-2 ring-surface"
       style={{ width: size, height: size }}
     >
       {(name || '?').trim()[0]}

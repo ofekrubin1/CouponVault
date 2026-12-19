@@ -101,7 +101,7 @@ export async function seedLocal() {
     return {
       title: c.title, store: c.store, categories, category: categories[0] || '',
       type: c.type, format: c.format || 'digital', value: c.value ?? null, expiry: c.expiry ?? null,
-      code: c.code || '', cvv: c.cvv || '', source: c.source || '', notes: c.notes || '',
+      code: c.code || '', cvv: c.cvv || '', source: c.source || '', notes: c.notes || '', link: c.link || '',
       balance: c.type === 'money' ? c.balance ?? c.value : null,
       status: c.status || 'active', usages: c.usages || [], hasPhoto: !!c.photo,
       ...(c.status === 'used' ? { usedAt: c.usedAt, usedByName: c.usedByName } : {}),
@@ -111,7 +111,7 @@ export async function seedLocal() {
   const ago = (days) => new Date(now.getTime() - days * 864e5).toISOString();
 
   const famTest = [
-    { title: 'שובר מתנה ליום הולדת', store: 'Buyme', category: 'כללי', type: 'money', value: 400, balance: 250, code: 'BM-48213', expiry: dayIn(3), source: 'מתנה מהעבודה',
+    { title: 'שובר מתנה ליום הולדת', store: 'Buyme', category: 'כללי', type: 'money', value: 400, balance: 250, code: 'BM-48213', expiry: dayIn(3), source: 'מתנה מהעבודה', link: 'https://buyme.co.il/',
       usages: [{ at: ago(6), by: uid.dana, byName: USERS.dana.name, amount: 150 }] },
     { title: 'ארוחת מקרויאל', store: 'מקדונלדס', category: 'אוכל', type: 'product', code: 'MC-77120', expiry: dayIn(9) },
     { title: 'קפה ומאפה', store: 'ארומה', category: 'אוכל', type: 'product', code: 'AR-3301', expiry: dayIn(180) },

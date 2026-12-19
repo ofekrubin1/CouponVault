@@ -32,7 +32,7 @@ export function StoreInput({ value, onChange, stores, error }) {
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => onChange(s)}
-              className="rounded-[10px] border border-white/80 bg-white/55 px-2.5 py-1 text-xs text-mute"
+              className="rounded-[10px] border border-surface/80 bg-surface/55 px-2.5 py-1 text-xs text-mute"
             >
               {s}
             </button>

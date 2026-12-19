@@ -10,7 +10,7 @@ import { useSwipeToReveal } from '../useSwipeToReveal';
 import { useCouponShare } from '../share/useCouponShare';
 
 const REVEAL_W = 112; // how far the row slides open to show the share and delete buttons
-const ACTION = 'flex h-9 w-9 items-center justify-center rounded-full border bg-white transition-transform duration-150 active:scale-90 disabled:opacity-40';
+const ACTION = 'flex h-9 w-9 items-center justify-center rounded-full border bg-surface transition-transform duration-150 active:scale-90 disabled:opacity-40';
 
 /** What the coupon is worth, on the left of the first line. */
 function Worth({ coupon }) {
@@ -117,7 +117,7 @@ export function CouponRow({ coupon, category, alertDays, onClick, onDelete }) {
         </div>
       )}
 
-      <div ref={swipe.slider} className="relative bg-white" style={{ willChange: swipeable ? 'transform' : undefined }}>
+      <div ref={swipe.slider} className="relative bg-surface" style={{ willChange: swipeable ? 'transform' : undefined }}>
         <button
           type="button"
           onClick={swipe.guardClick(onClick)}

@@ -45,6 +45,11 @@ export function searchBrands(query, list = BRAND_LIST) {
 /** The brand's domain for a coupon (store first, then title), or null. */
 export const brandDomain = (coupon) => brandDomainOf(coupon.store) || brandDomainOf(coupon.title);
 
+/** BuyMe's site; its link opens the BuyMe app on a phone that has it. */
+export const BUYME_URL = 'https://buyme.co.il/';
+/** A BuyMe voucher (by store, then title): it can keep the link to the voucher in BuyMe, which lists where it can be used. */
+export const isBuyme = (coupon) => brandDomain(coupon) === 'buyme.co.il';
+
 const ownLogo = (domain) => {
   const o = OWN_LOGOS[domain];
   return typeof o === 'string' ? { src: o, wide: false } : o || null;

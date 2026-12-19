@@ -27,7 +27,7 @@ function ConfirmDialog({ title, message, confirmText = 'אישור', cancelText 
           >
             {confirmText}
           </button>
-          <button type="button" onClick={() => onDone(false)} className="flex-1 rounded-[14px] border border-white/70 bg-white/60 py-3 text-sm font-medium text-mute">
+          <button type="button" onClick={() => onDone(false)} className="flex-1 rounded-[14px] border border-surface/70 bg-surface/60 py-3 text-sm font-medium text-mute">
             {cancelText}
           </button>
         </div>

@@ -11,4 +11,4 @@ export function SectionTitle({ icon: Icon, children, aside }) {
 export const Count = ({ n }) => <span className="text-[11px] font-light text-gold-dark">{n}</span>;
 
 /** Small round glass icon button used across the settings cards. */
-export const iconBtn = 'flex h-9 w-9 items-center justify-center rounded-full border border-white/80 bg-white/70 text-navy/70 shadow-btn2 active:scale-95';
+export const iconBtn = 'flex h-9 w-9 items-center justify-center rounded-full border border-surface/80 bg-surface/70 text-navy/70 shadow-btn2 active:scale-95';

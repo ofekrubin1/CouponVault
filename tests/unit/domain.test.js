@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { planRedemption, rebalance, summarize, isExpiringSoon, balanceOf, balanceAfterUndo } from '@/domain/coupon';
 import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField, duplicateForm, findSameCode } from '@/domain/couponForm';
+import { isBuyme } from '@/domain/brands';
 import { couponCategories, resolveCategories, withFamilyCategories } from '@/domain/coupon';
 import { isUrl, urlHost, displayStore, splitLinks } from '@/domain/links';
 import { brandDomain, brandDomainOf, logoUrl, logoSources, isOwnLogo, isWideLogo, BRAND_LIST, searchBrands } from '@/domain/brands';
@@ -50,6 +51,19 @@ describe('balances', () => {
 describe('coupon form', () => {
   const valid = { ...formFromCoupon(null), title: 'שובר', store: 'זארה', value: '200', code: 'Z-1' };
   it('a complete form is valid', () => expect(validateCouponForm(valid)).toEqual({}));
+  it('a BuyMe voucher keeps the link to it (a link, or nothing); other coupons never store one', () => {
+    expect(isBuyme({ store: 'BuyMe', title: 'x' })).toBe(true);
+    expect(isBuyme({ store: '', title: 'שובר ביימי ליום הולדת' })).toBe(true);
+    expect(isBuyme({ store: 'ארומה', title: 'קפה' })).toBe(false);
+    const buyme = { ...valid, store: 'Buyme', link: ' https://buyme.co.il/giftcard/abc ' };
+    expect(validateCouponForm(buyme)).toEqual({});
+    expect(couponFromForm(buyme).link).toBe('https://buyme.co.il/giftcard/abc');
+    expect(validateCouponForm({ ...buyme, link: 'לא קישור' }).link).toBeTruthy();
+    expect(validateCouponForm({ ...buyme, link: '' })).toEqual({});
+    expect(couponFromForm({ ...buyme, store: 'ארומה' }).link).toBe(''); // no longer BuyMe: the link goes
+    expect(formFromCoupon({ title: 'a', store: 'Buyme', link: 'https://x.co/1' }).link).toBe('https://x.co/1');
+    expect(duplicateForm(buyme).link).toBe(''); // each voucher has its own link
+  });
   it('finds a coupon of the family with the same code, whatever the store; spaces, dashes and case ignored', () => {
     const family = [
       { id: 'a', title: 'שובר Buyme', store: 'Buyme', code: 'BM-48213' },
@@ -108,7 +122,7 @@ describe('coupon form', () => {
   it('a new category needs a name', () => expect(validateCouponForm({ ...valid, addingCategory: true }).category).toBe('חסר שם לקטגוריה החדשה'));
   it('converts to stored fields (trimmed, typed, several categories incl. a new one)', () => {
     const data = couponFromForm({ ...valid, title: ' שובר ', categories: ['אופנה', 'בית'], addingCategory: true, newCategory: ' דלק ', expiry: '' });
-    expect(data).toEqual({ title: 'שובר', store: 'זארה', categories: ['אופנה', 'בית', 'דלק'], category: 'אופנה', type: 'money', format: 'digital', value: 200, expiry: null, code: 'Z-1', cvv: '', source: '', notes: '' });
+    expect(data).toEqual({ title: 'שובר', store: 'זארה', categories: ['אופנה', 'בית', 'דלק'], category: 'אופנה', type: 'money', format: 'digital', value: 200, expiry: null, code: 'Z-1', cvv: '', source: '', notes: '', link: '' });
   });
   it('"ללא קטגוריה" cannot be a new category (it is the group of coupons without one)', () =>
     expect(validateCouponForm({ ...valid, addingCategory: true, newCategory: ' ללא קטגוריה ' }).category).toBe('השם הזה שמור. בחרו שם אחר'));

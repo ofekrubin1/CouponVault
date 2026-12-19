@@ -30,7 +30,7 @@ export function CategoryFilter({ counts, chosen, onChange, shownCount, onReset, 
         data-active={on || undefined}
         className={cx(
           'flex h-[46px] min-w-[46px] items-center justify-center gap-1 rounded-[12px] border px-2.5 transition-colors active:scale-[0.97]',
-          on ? 'border-accent bg-accent text-white' : 'border-white/80 bg-white/70 text-navy/55 shadow-btn2',
+          on ? 'border-accent bg-accent text-white' : 'border-surface/80 bg-surface/70 text-navy/55 shadow-btn2',
         )}
       >
         <SlidersHorizontal className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -39,7 +39,7 @@ export function CategoryFilter({ counts, chosen, onChange, shownCount, onReset, 
       {on && (
         // a small ✕ in the corner (with a finger-sized tap area around it): reset every filter at once
         <button type="button" onClick={onReset} aria-label="איפוס הסינון" data-testid="filter-reset" className="absolute -left-2.5 -top-2.5 flex h-7 w-7 items-center justify-center">
-          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-white bg-navy text-white shadow">
+          <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-surface bg-navy-solid text-white shadow">
             <X className="h-2.5 w-2.5" strokeWidth={3.2} />
           </span>
         </button>
@@ -78,7 +78,7 @@ export function CategoryFilter({ counts, chosen, onChange, shownCount, onReset, 
                   onClick={() => toggle(key)}
                   className={cx(
                     'relative flex min-w-0 flex-col items-center gap-0.5 rounded-[11px] border px-1 py-1.5 text-center transition-colors',
-                    sel ? 'border-accent bg-accent/[0.08]' : 'border-white/80 bg-white/70',
+                    sel ? 'border-accent bg-accent/[0.08]' : 'border-surface/80 bg-surface/70',
                   )}
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-[8px]" style={{ background: `${color}15` }}>

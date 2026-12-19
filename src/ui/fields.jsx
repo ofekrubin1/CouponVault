@@ -65,7 +65,7 @@ export function DateInput({ id, value, onChange, min, placeholder = 'בחר תא
         <button
           type="button"
           onClick={() => onChange('')}
-          className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-mute/50 hover:bg-white/60"
+          className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-mute/50 hover:bg-surface/60"
           aria-label="נקה תאריך"
         >
           <X className="h-4 w-4" strokeWidth={1.75} />

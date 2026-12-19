@@ -9,7 +9,7 @@ const STYLES = {
   ביגוד: { icon: Shirt, color: '#8B6F47' },
 };
 const CUSTOM = { icon: Tag, color: '#8B7355' };
-const NONE = { icon: Ticket, color: '#0A1F44' };
+const NONE = { icon: Ticket, color: '#2E4A7D' }; // a deep blue that still shows (brightened) in dark mode
 
 export function categoryStyle(name) {
   if (!name || name === NO_CATEGORY) return NONE;

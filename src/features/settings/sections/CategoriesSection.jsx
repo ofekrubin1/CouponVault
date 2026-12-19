@@ -43,12 +43,12 @@ export function CategoriesSection({ family }) {
           return (
             <span
               key={c}
-              className={cx('flex items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-[13px]', isCustom ? 'border-gold/40 bg-gold/[0.06] text-ink' : 'border-white/80 bg-white/55 text-mute')}
+              className={cx('flex items-center gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-[13px]', isCustom ? 'border-gold/40 bg-gold/[0.06] text-ink' : 'border-surface/80 bg-surface/55 text-mute')}
             >
               <CategoryIcon category={c} />
               {c}
               {isCustom && (
-                <button type="button" onClick={() => remove(c)} aria-label={`הסר ${c}`} className="-ml-1 rounded-full p-0.5 text-mute/50 hover:bg-white">
+                <button type="button" onClick={() => remove(c)} aria-label={`הסר ${c}`} className="-ml-1 rounded-full p-0.5 text-mute/50 hover:bg-surface">
                   <X className="h-3.5 w-3.5" strokeWidth={2} />
                 </button>
               )}

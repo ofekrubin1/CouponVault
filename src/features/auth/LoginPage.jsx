@@ -48,7 +48,7 @@ export function LoginPage() {
       <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center py-12">
         <span className="relative">
           <span className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(201,164,91,0.28),transparent_70%)]" />
-          <img src="/icon.svg" alt="" className="relative h-[84px] w-[84px] rounded-[24px] shadow-[0_10px_30px_rgba(10,31,68,0.18)] ring-1 ring-white/80" />
+          <img src="/icon.svg" alt="" className="relative h-[84px] w-[84px] rounded-[24px] shadow-[0_10px_30px_rgba(10,31,68,0.18)] ring-1 ring-surface/80" />
         </span>
         <h1 className="mt-6 text-[32px] font-semibold tracking-tight text-navy">CouponVault</h1>
         <p className="mt-1 text-[15px] font-medium text-gold-dark">הארנק המשפחתי לקופונים ושוברים</p>
@@ -72,7 +72,7 @@ export function LoginPage() {
           type="button"
           onClick={login}
           disabled={busy}
-          className="mt-9 flex w-full items-center justify-center gap-3 rounded-[16px] border border-white/90 bg-white px-6 py-[15px] text-[15px] font-semibold text-ink shadow-[0_6px_20px_rgba(10,31,68,0.10),0_1px_3px_rgba(10,31,68,0.06)] transition active:scale-[0.98] disabled:opacity-70"
+          className="mt-9 flex w-full items-center justify-center gap-3 rounded-[16px] border border-surface/90 bg-surface px-6 py-[15px] text-[15px] font-semibold text-ink shadow-[0_6px_20px_rgba(10,31,68,0.10),0_1px_3px_rgba(10,31,68,0.06)] transition active:scale-[0.98] disabled:opacity-70"
         >
           <GoogleIcon />
           {busy ? 'מתחברים…' : 'התחברות עם Google'}

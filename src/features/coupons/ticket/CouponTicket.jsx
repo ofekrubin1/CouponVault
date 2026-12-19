@@ -46,7 +46,7 @@ export function CouponTicket({ coupon, alertDays, onClick, onDelete }) {
               onDelete(coupon);
             }}
             aria-label="מחיקה"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-danger/15 bg-white/80 text-danger shadow-[0_4px_14px_rgba(192,57,43,0.14)] transition-transform duration-150 active:scale-90"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-danger/15 bg-surface/80 text-danger shadow-[0_4px_14px_rgba(192,57,43,0.14)] transition-transform duration-150 active:scale-90"
           >
             <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </button>
@@ -69,8 +69,8 @@ export function CouponTicket({ coupon, alertDays, onClick, onDelete }) {
           style={{
             ...MASK_STYLE,
             touchAction: swipeable ? 'pan-y' : undefined,
-            background: 'rgba(255,255,255,0.74)',
-            boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.85), inset 0 1px 0 #fff',
+            background: 'rgb(var(--surface) / 0.74)',
+            boxShadow: 'inset 0 0 0 1px rgb(var(--surface) / 0.85), inset 0 1px 0 rgb(var(--surface))',
           }}
         >
           <div className={cx('min-w-0 flex-1 py-3.5 pl-3 pr-4', dim && 'opacity-60')}>
@@ -88,7 +88,7 @@ export function CouponTicket({ coupon, alertDays, onClick, onDelete }) {
             </div>
             <div className="mt-3 flex items-center gap-2">
               {used ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2 py-0.5 text-[11px] font-medium text-mute/60">
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface/60 px-2 py-0.5 text-[11px] font-medium text-mute/60">
                   <CheckCheck className="h-3 w-3" strokeWidth={2} /> מומש{coupon.usedByName ? ` ע״י ${coupon.usedByName.split(' ')[0]}` : ''}
                 </span>
               ) : (
@@ -107,14 +107,14 @@ export function CouponTicket({ coupon, alertDays, onClick, onDelete }) {
             className="relative flex shrink-0 items-center justify-center rounded-l-[18px] px-2"
             style={{
               width: STUB_W,
-              background: dim ? 'rgba(255,255,255,0.35)' : 'linear-gradient(180deg, rgba(10,31,68,0.025) 0%, rgba(10,31,68,0.065) 100%)',
+              background: dim ? 'rgb(var(--surface) / 0.35)' : 'linear-gradient(180deg, rgb(var(--navy) / 0.025) 0%, rgb(var(--navy) / 0.065) 100%)',
             }}
           >
             {/* perforation: a dashed line drawn as a repeating gradient (renders the same in every engine) */}
             <span
               aria-hidden
               className="pointer-events-none absolute bottom-3.5 right-0 top-3.5 w-[1.5px]"
-              style={{ backgroundImage: 'repeating-linear-gradient(to bottom, rgba(80,83,90,0.28) 0 5px, transparent 5px 10px)' }}
+              style={{ backgroundImage: 'repeating-linear-gradient(to bottom, rgb(var(--mute) / 0.28) 0 5px, transparent 5px 10px)' }}
             />
             <TicketStub coupon={coupon} dim={dim} />
           </div>

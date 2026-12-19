@@ -43,7 +43,7 @@ export function usePhotoField(familyId, coupon) {
 /** Beside the code field: a small camera button; once a photo is attached, its thumbnail with ✕ to remove. */
 export function PhotoButton({ field }) {
   const input = useRef(null);
-  const box = 'mt-[22px] h-[46px] w-[46px] shrink-0 rounded-[12px] border border-white/80 shadow-btn2';
+  const box = 'mt-[22px] h-[46px] w-[46px] shrink-0 rounded-[12px] border border-surface/80 shadow-btn2';
   return (
     <>
       <input
@@ -62,7 +62,7 @@ export function PhotoButton({ field }) {
           <button type="button" onClick={() => input.current?.click()} className="h-full w-full overflow-hidden rounded-[12px]" aria-label="החלפת תמונת השובר">
             <img src={field.preview} alt="תמונת השובר" className="h-full w-full object-cover" data-testid="photo-thumb" />
           </button>
-          <button type="button" onClick={field.remove} className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-mute shadow" aria-label="הסרת התמונה">
+          <button type="button" onClick={field.remove} className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-surface text-mute shadow" aria-label="הסרת התמונה">
             <X className="h-3 w-3" strokeWidth={2.4} />
           </button>
         </div>
@@ -71,7 +71,7 @@ export function PhotoButton({ field }) {
           type="button"
           onClick={() => input.current?.click()}
           disabled={field.busy}
-          className={`flex items-center justify-center bg-white/70 text-navy/50 ${box}`}
+          className={`flex items-center justify-center bg-surface/70 text-navy/50 ${box}`}
           aria-label="צירוף תמונה של השובר"
         >
           {field.busy ? <LoaderCircle className="h-[18px] w-[18px] animate-spin" strokeWidth={1.6} /> : <Camera className="h-[18px] w-[18px]" strokeWidth={1.6} />}

@@ -54,7 +54,7 @@ export function FamilySwitcher({ user, family, families, onManage }) {
             <div role="menu" className="glass fixed z-[56] w-64 animate-pop overflow-hidden rounded-[18px] py-1.5" style={{ top: pos.top, right: pos.right }}>
               <p className="px-3.5 pb-1 pt-1.5 text-[10px] font-medium uppercase tracking-widest text-mute/50">המשפחות שלי</p>
               {families.map((f) => (
-                <button key={f.id} type="button" role="menuitem" className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-sm text-ink hover:bg-white/50" onClick={() => pick(f)}>
+                <button key={f.id} type="button" role="menuitem" className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-right text-sm text-ink hover:bg-surface/50" onClick={() => pick(f)}>
                   <Users className="h-3.5 w-3.5 shrink-0 text-mute/60" strokeWidth={1.5} />
                   <span className={cx('flex-1 truncate', f.id === family.id && 'font-semibold text-navy')}>{f.name}</span>
                   {f.id === family.id && <Check className="h-4 w-4 text-accent" strokeWidth={2} />}
@@ -64,7 +64,7 @@ export function FamilySwitcher({ user, family, families, onManage }) {
               <button
                 type="button"
                 role="menuitem"
-                className="w-full px-3.5 py-2.5 text-right text-sm font-medium text-gold-dark hover:bg-white/50"
+                className="w-full px-3.5 py-2.5 text-right text-sm font-medium text-gold-dark hover:bg-surface/50"
                 onClick={() => {
                   setOpen(false);
                   onManage();

@@ -159,3 +159,25 @@ test('T41 dragging the sheet handle down dismisses it (a short drag snaps back)'
   await dragDown(page, back, 220);
   await expect(s).toBeHidden();
 });
+
+test('T100 dark mode: follows the phone by default; Settings → מראה picks light or dark, kept after reopening', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await setup(page);
+  const html = page.locator('html');
+  await expect(html).toHaveClass(/\bdark\b/); // "לפי המכשיר", and the phone is dark
+  await page.getByRole('button', { name: 'הגדרות' }).first().click();
+  await page.getByRole('radio', { name: 'בהיר' }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'הגדרות' }).first()).toBeVisible();
+  await expect(html).not.toHaveClass(/\bdark\b/); // remembered on this device
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.getByRole('button', { name: 'הגדרות' }).first().click();
+  await page.getByRole('radio', { name: 'כהה' }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0F131C');
+  await page.getByRole('radio', { name: 'לפי המכשיר' }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/); // the phone is light now
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveClass(/\bdark\b/); // and switches with it
+});

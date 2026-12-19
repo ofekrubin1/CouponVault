@@ -12,7 +12,7 @@ export function OnboardingPage({ user, joinCode, pendingJoin }) {
 
       <Card gold>
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-gradient-to-b from-navy-light to-navy shadow-btn">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-gradient-to-b from-navy-light to-navy-solid shadow-btn">
             <Ticket className="h-5 w-5 text-gold" strokeWidth={1.5} />
           </span>
           <div>

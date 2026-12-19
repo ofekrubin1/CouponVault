@@ -6,8 +6,8 @@ const TONES = {
   red: 'bg-danger/10 text-danger',
   gold: 'bg-gold/15 text-gold-deep',
   normal: 'bg-navy/5 text-navy/60',
-  none: 'bg-white/60 text-mute/50',
-  dead: 'bg-white/60 text-mute/50',
+  none: 'bg-surface/60 text-mute/50',
+  dead: 'bg-surface/60 text-mute/50',
 };
 
 export function ExpiryBadge({ coupon, alertDays, className }) {

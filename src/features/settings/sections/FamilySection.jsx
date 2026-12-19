@@ -50,7 +50,7 @@ export function FamilySection({ family }) {
           </button>
           <button
             type="button"
-            className="rounded-[12px] border border-white/70 bg-white/55 px-3 text-mute"
+            className="rounded-[12px] border border-surface/70 bg-surface/55 px-3 text-mute"
             onClick={() => {
               setEditing(false);
               setName(family.name);
@@ -78,7 +78,7 @@ export function FamilySection({ family }) {
         </div>
       )}
 
-      <div className="mt-4 rounded-[16px] border border-white/80 bg-white/45 p-4 shadow-inset">
+      <div className="mt-4 rounded-[16px] border border-surface/80 bg-surface/45 p-4 shadow-inset">
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-mute/70">
           <KeyRound className="h-3.5 w-3.5 text-gold-dark" strokeWidth={1.75} /> קוד הזמנה להצטרפות
         </div>

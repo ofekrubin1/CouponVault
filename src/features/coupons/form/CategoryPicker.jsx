@@ -16,7 +16,7 @@ export function CategoryPicker({ categories, selected, onToggle, adding, onAddin
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(c)}
-              className={cx('flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-[11px] border px-[7px] py-2 text-[12.5px] font-medium transition-colors', on ? 'chip-on' : 'border-white/80 bg-white/60 text-mute')}
+              className={cx('flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-[11px] border px-[7px] py-2 text-[12.5px] font-medium transition-colors', on ? 'chip-on' : 'border-surface/80 bg-surface/60 text-mute')}
             >
               {on ? <Check className="h-3 w-3 text-accent" strokeWidth={2.4} /> : <CategoryIcon category={c} className="h-3 w-3" />}
               <span className="truncate">{c}</span>

@@ -37,7 +37,7 @@ export function CouponCode({ code, label = 'קוד קופון', copied = 'הקו
     <button
       type="button"
       onClick={copy}
-      className="flex w-full items-center justify-between gap-3 rounded-[18px] border-[1.5px] border-dashed border-gold/60 bg-white/50 px-4 py-3.5 active:bg-gold/10"
+      className="flex w-full items-center justify-between gap-3 rounded-[18px] border-[1.5px] border-dashed border-gold/60 bg-surface/50 px-4 py-3.5 active:bg-gold/10"
       data-testid={testId}
     >
       <span className="min-w-0">
@@ -46,7 +46,7 @@ export function CouponCode({ code, label = 'קוד קופון', copied = 'הקו
           {code}
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1.5 rounded-[12px] bg-white/80 px-3 py-2 text-xs font-medium text-navy shadow-btn2">
+      <span className="flex shrink-0 items-center gap-1.5 rounded-[12px] bg-surface/80 px-3 py-2 text-xs font-medium text-navy shadow-btn2">
         <Copy className="h-3.5 w-3.5" strokeWidth={1.75} /> העתק
       </span>
     </button>

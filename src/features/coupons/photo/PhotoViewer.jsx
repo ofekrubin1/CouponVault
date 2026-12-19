@@ -28,7 +28,7 @@ export function PhotoViewer({ photo, onClose }) {
     : { maxWidth: room.w, maxHeight: room.h };
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex animate-fade flex-col bg-white" role="dialog" aria-label="תמונת השובר" data-testid="photo-viewer">
+    <div className="fixed inset-0 z-[90] flex animate-fade flex-col bg-surface" role="dialog" aria-label="תמונת השובר" data-testid="photo-viewer">
       <div className="flex shrink-0 items-center justify-between px-4 pb-2" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
         <span className="flex items-center gap-1.5 text-[12px] font-light text-mute/60">
           <Sun className="h-4 w-4" strokeWidth={1.6} /> כדאי להגביר את בהירות המסך

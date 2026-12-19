@@ -2,9 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '@/app/App';
 import { keepAppUpdated } from '@/app/appUpdate';
+import { followDeviceTheme } from '@/app/theme';
 import './index.css';
 
 keepAppUpdated();
+followDeviceTheme();
 
 // Face ID lock was removed: forget its leftover settings on phones that had turned it on.
 try {

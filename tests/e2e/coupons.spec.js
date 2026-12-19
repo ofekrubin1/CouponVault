@@ -440,3 +440,36 @@ test('T98 adding a voucher whose code the family already has asks first (any sto
   await expect(ask).toContainText('תו חדש');
   await expect(ask.getByRole('button', { name: 'שמירה בכל זאת' })).toBeVisible();
 });
+
+test('T99 a BuyMe voucher keeps its link; the coupon opens it in BuyMe to see where it can be used', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await seed(page, familyId, [{ title: 'שובר בלי קישור', store: 'BuyMe', type: 'money', value: 100, code: 'BM-1' }]);
+  await page.getByTestId('fab-add').click();
+  const s = sheet(page, 'קופון חדש');
+  const link = s.getByLabel('קישור לשובר ב-BuyMe');
+  await s.getByLabel('שם הקופון').fill('מתנה');
+  await s.getByLabel('איפה אפשר לממש').fill('ארומה');
+  await expect(link).toHaveCount(0); // only for BuyMe
+  await s.getByLabel('איפה אפשר לממש').fill('Buyme');
+  await expect(link).toBeVisible();
+  await s.locator('#value').fill('250');
+  await s.getByLabel('קוד / מספר שובר').fill('BM-2');
+  await link.fill('לא קישור');
+  await s.getByTestId('coupon-save').click();
+  await expect(s.getByText('זה לא נראה כמו קישור')).toBeVisible();
+  await link.fill('https://buyme.co.il/giftcard/demo-123');
+  await s.getByTestId('coupon-save').click();
+  await expect(s).toBeHidden();
+  await expect.poll(async () => (await serverCoupons(page, familyId)).find((c) => c.title === 'מתנה')?.link).toBe('https://buyme.co.il/giftcard/demo-123');
+
+  let d = await openTicket(page, 'מתנה');
+  const open = d.getByTestId('buyme-link');
+  await expect(open).toHaveAttribute('href', 'https://buyme.co.il/giftcard/demo-123');
+  await expect(open).toHaveAttribute('target', '_blank');
+  await expect(open).toContainText('פתיחת השובר ב-BuyMe');
+  await d.getByRole('button', { name: 'סגור' }).click();
+  // no link saved: opens BuyMe itself, and says the link can be added
+  d = await openTicket(page, 'שובר בלי קישור');
+  await expect(d.getByTestId('buyme-link')).toHaveAttribute('href', 'https://buyme.co.il/');
+  await expect(d.getByTestId('buyme-link')).toContainText('אפשר להוסיף את הקישור לשובר בעריכה');
+});

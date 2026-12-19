@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Plus, X, Hash, Type, Gift, Check, CopyPlus } from 'lucide-react';
+import { ChevronDown, Plus, X, Hash, Type, Gift, Check, CopyPlus, Link2 } from 'lucide-react';
 import { Button, DateInput, Field, Input, LiquidSelect, Segmented, Sheet, TextArea, cx, useConfirm } from '@/ui';
 import { COUPON_FORMATS, COUPON_TYPES, hasValue } from '@/domain/constants';
 import { usedAmount } from '@/domain/coupon';
@@ -11,6 +11,7 @@ import { useCouponForm } from './useCouponForm';
 import { duplicateForm, findSameCode } from '@/domain/couponForm';
 import { isExpired, isUsed } from '@/domain/coupon';
 import { displayStore } from '@/domain/links';
+import { isBuyme } from '@/domain/brands';
 import { PhotoButton, usePhotoField } from '../photo/PhotoButton';
 
 /**
@@ -172,6 +173,31 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
           </div>
           <PhotoButton field={photo} />
         </div>
+
+        {/* a BuyMe voucher: the link to it in BuyMe, which lists the chains it can be used at */}
+        {isBuyme(f) && (
+          <Field
+            id="link"
+            label="קישור לשובר ב-BuyMe"
+            aside={<span className="text-[10px] font-light text-mute/45">לא חובה</span>}
+            error={errors.link}
+            hint="מההודעה של BuyMe. ממנו רואים באילו רשתות אפשר לממש"
+          >
+            <Input
+              id="link"
+              icon={Link2}
+              type="url"
+              inputMode="url"
+              dir="ltr"
+              className="text-left placeholder:text-right"
+              value={f.link}
+              onChange={set('link')}
+              placeholder="הדביקו כאן את הקישור"
+              error={errors.link}
+              autoComplete="off"
+            />
+          </Field>
+        )}
 
         {/* the verification-code switch, with digital / physical in small on its left */}
         <CvvField

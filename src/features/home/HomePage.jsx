@@ -49,8 +49,8 @@ function ExpiringToggle({ count, on, onToggle }) {
       data-testid="expiring-filter"
       className={cx(
         'flex h-[46px] shrink-0 items-center gap-1 rounded-[12px] border px-2 text-[12px] font-semibold transition-colors active:scale-[0.97]',
-        on ? 'border-danger bg-danger text-white' : 'border-danger/30 bg-white text-danger',
-        'disabled:border-navy/10 disabled:bg-white/60 disabled:text-mute/40',
+        on ? 'border-danger bg-danger text-white' : 'border-danger/30 bg-surface text-danger',
+        'disabled:border-navy/10 disabled:bg-surface/60 disabled:text-mute/40',
       )}
     >
       <AlarmClock className="h-4 w-4" strokeWidth={2} />
@@ -70,7 +70,7 @@ function JoinRequestsBanner({ requests, onOpen }) {
     <button type="button" onClick={onOpen} data-testid="join-requests-banner" className="flex w-full items-center gap-2.5 rounded-[14px] border border-gold/40 bg-gold/10 px-3 py-2.5 text-right">
       <UserPlus className="h-4 w-4 shrink-0 text-gold-deep" strokeWidth={1.75} />
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{who}</span>
-      <span className="shrink-0 rounded-full bg-gold-dark px-2.5 py-0.5 text-[12px] font-semibold text-white">לאישור</span>
+      <span className="shrink-0 rounded-full bg-gold-solid px-2.5 py-0.5 text-[12px] font-semibold text-white">לאישור</span>
     </button>
   );
 }
@@ -163,10 +163,10 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
         )}
       </div>
 
-      <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_2px_10px_rgba(10,31,68,0.06)]" data-testid="coupon-list">
+      <div className="overflow-hidden rounded-[18px] bg-surface shadow-[0_2px_10px_rgba(10,31,68,0.06)]" data-testid="coupon-list">
         {view.groups.map(({ category, items }) => (
           <section key={category} data-testid="coupon-group" data-category={category}>
-            <h2 className="flex items-center justify-between border-t border-navy/[0.05] bg-[#F7F8FB] px-3 pb-1.5 pt-2 text-[11.5px] font-semibold text-navy [section:first-child>&]:border-t-0">
+            <h2 className="flex items-center justify-between border-t border-navy/[0.05] bg-soft px-3 pb-1.5 pt-2 text-[11.5px] font-semibold text-navy [section:first-child>&]:border-t-0">
               {categoryLabel(category)}
               <span className="font-normal text-mute/50">{items.length}</span>
             </h2>

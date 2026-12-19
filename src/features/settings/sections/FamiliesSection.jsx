@@ -19,7 +19,7 @@ export function FamiliesSection({ user, family, families }) {
             <li key={f.id}>
               <button
                 type="button"
-                className={cx('flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-right transition-colors', on ? 'chip-on border' : 'border border-white/80 bg-white/55 text-ink')}
+                className={cx('flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-right transition-colors', on ? 'chip-on border' : 'border border-surface/80 bg-surface/55 text-ink')}
                 onClick={() => {
                   if (on) return;
                   setCurrentFamily(user.uid, f.id);

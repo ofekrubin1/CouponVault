@@ -1,6 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 // Palette and depth follow TripFlow: navy + gold on a soft grey canvas.
+// Colours that change in dark mode are CSS variables (src/index.css: :root and .dark), as "R G B" so the
+// opacity modifiers (text-mute/50) keep working.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
+  darkMode: 'class', // the `dark` class on <html>: by the device, or the choice in Settings (src/app/theme.js)
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
@@ -8,17 +13,20 @@ export default {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Heebo', 'sans-serif'],
       },
       colors: {
-        navy: { DEFAULT: '#0A1F44', light: '#14306A' },
-        gold: { DEFAULT: '#C9A45B', dark: '#B8943F', deep: '#8F6F2C' },
-        ink: '#33363D',
-        mute: '#50535A',
-        line: '#D0D1D3',
-        canvas: '#F3F3F4',
-        soft: '#F8F8F9',
-        danger: '#C0392B',
+        // navy: headings and amounts, and faint tints / lines (light in dark mode); `solid` stays deep navy
+        navy: { DEFAULT: v('navy'), light: '#14306A', solid: '#0A1F44' },
+        gold: { DEFAULT: '#C9A45B', dark: v('gold-dark'), deep: v('gold-deep'), solid: '#B8943F' },
+        ink: v('ink'),
+        mute: v('mute'),
+        line: v('line'),
+        canvas: v('canvas'),
+        soft: v('soft'),
+        // cards, lists, fields: white, or dark grey-blue in dark mode (logo tiles stay white)
+        surface: v('surface'),
+        danger: v('danger'),
         ok: '#2E8B57',
         // soft blue used for filled actions and selected states (calmer than navy)
-        accent: { DEFAULT: '#5C74AA', soft: '#E2E9F7', ink: '#2C4373', from: '#7F96C9', via: '#6580B8', to: '#4F689F' },
+        accent: { DEFAULT: v('accent'), soft: v('accent-soft'), ink: v('accent-ink'), from: '#7F96C9', via: '#6580B8', to: '#4F689F' },
         // light gold for accents on top of the blue coupon card
         champagne: { DEFAULT: '#F3E2B3', light: '#F6E7BD' },
       },

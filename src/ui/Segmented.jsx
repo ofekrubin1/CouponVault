@@ -4,7 +4,7 @@ import { cx } from './cx';
 export function Segmented({ value, onChange, options, className, name, size = 'md' }) {
   const idx = Math.max(0, options.findIndex((o) => o.key === value));
   return (
-    <div role="radiogroup" aria-label={name} className={cx('relative flex rounded-[14px] border border-white/70 bg-white/40 p-1 shadow-inset', className)}>
+    <div role="radiogroup" aria-label={name} className={cx('relative flex rounded-[14px] border border-surface/70 bg-surface/40 p-1 shadow-inset', className)}>
       <span
         aria-hidden
         className="liquid-pill absolute bottom-1 top-1 rounded-[11px]"

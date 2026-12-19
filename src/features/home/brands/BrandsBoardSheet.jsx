@@ -18,7 +18,7 @@ function Initial({ name, size }) {
 
 function BrandTile({ brand }) {
   return (
-    <li className="flex flex-col items-center gap-1.5 rounded-[16px] border border-white/80 bg-white/50 p-1.5 pb-2" data-testid="brand-tile">
+    <li className="flex flex-col items-center gap-1.5 rounded-[16px] border border-surface/80 bg-surface/50 p-1.5 pb-2" data-testid="brand-tile">
       <BrandMark domain={brand.domain} size={58} shape="wide" testId="brand-mark" fallback={<Initial name={brand.name} size={58} />} />
       <span className="line-clamp-2 min-h-[2.4em] text-center text-[11.5px] leading-[1.2] text-ink">{brand.name}</span>
     </li>
