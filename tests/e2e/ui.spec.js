@@ -160,24 +160,27 @@ test('T41 dragging the sheet handle down dismisses it (a short drag snaps back)'
   await expect(s).toBeHidden();
 });
 
-test('T100 dark mode: follows the phone by default; Settings → מראה picks light or dark, kept after reopening', async ({ page }) => {
+test('T100 dark mode: follows the phone by default; Settings → תצוגה picks light or dark, kept after reopening', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await setup(page);
   const html = page.locator('html');
+  const choice = page.getByRole('radiogroup', { name: 'תצוגה' });
   await expect(html).toHaveClass(/\bdark\b/); // "לפי המכשיר", and the phone is dark
-  await page.getByRole('button', { name: 'הגדרות' }).first().click();
-  await page.getByRole('radio', { name: 'בהיר' }).click();
-  await expect(html).not.toHaveClass(/\bdark\b/);
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'הגדרות' }).first()).toBeVisible();
-  await expect(html).not.toHaveClass(/\bdark\b/); // remembered on this device
+  await tab(page, 'הגדרות');
+  await choice.getByRole('radio', { name: 'בהיר' }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/); // light, though the phone is dark
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.getByRole('button', { name: 'הגדרות' }).first().click();
-  await page.getByRole('radio', { name: 'כהה' }).click();
-  await expect(html).toHaveClass(/\bdark\b/);
+  await choice.getByRole('radio', { name: 'כהה' }).click();
+  await expect(html).toHaveClass(/\bdark\b/); // dark, though the phone is light
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0F131C');
-  await page.getByRole('radio', { name: 'לפי המכשיר' }).click();
+  await choice.getByRole('radio', { name: 'לפי המכשיר' }).click();
   await expect(html).not.toHaveClass(/\bdark\b/); // the phone is light now
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html).toHaveClass(/\bdark\b/); // and switches with it
+  // the choice is kept on this device: dark even when the app reopens on a light phone
+  await choice.getByRole('radio', { name: 'כהה' }).click();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.reload();
+  await expect(page.getByText('אין קופונים פעילים')).toBeVisible();
+  await expect(html).toHaveClass(/\bdark\b/);
 });

@@ -9,12 +9,9 @@ export function AppearanceSection() {
   const [theme, setChoice] = useState(savedTheme);
   return (
     <Card>
-      <SectionTitle icon={Moon}>מראה</SectionTitle>
-      <p className="mb-3 text-xs font-light leading-relaxed text-mute/60">
-        מסך בהיר או כהה. "לפי המכשיר" מתחלף לבד יחד עם הטלפון. ההגדרה נשמרת במכשיר הזה.
-      </p>
+      <SectionTitle icon={Moon}>תצוגה</SectionTitle>
       <Segmented
-        name="מראה"
+        name="תצוגה"
         value={theme}
         onChange={(t) => {
           setChoice(t);
