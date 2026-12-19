@@ -39,6 +39,7 @@ export const LOCAL_ICONS = {
   'mango.com': 'mango.com.png',
   'maxstock.co.il': 'maxstock.co.il.png',
   'mcdonalds.co.il': 'mcdonalds.co.il.png',
+  'mh-distillery.com': 'mh-distillery.com.png',
   'mishloha.co.il': 'mishloha.co.il.png',
   'nike.com': 'nike.com.png',
   'osherad.co.il': 'osherad.co.il.png',
