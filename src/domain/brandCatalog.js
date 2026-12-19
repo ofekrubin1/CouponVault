@@ -152,6 +152,10 @@ export const BRANDS = [
   ['arkia.co.il', 'ארקיע', 'arkia'],
   ['kishrey-teufa.co.il', 'קשרי תעופה', 'kishrey teufa'],
   ['mano.co.il', 'מנו ספנות', '=מנו', '=mano'],
+  // logos the user sent (no official site found for these)
+  ['egalis.co.il', 'עגליס', 'egalis'],
+  ['yolo.co.il', '=yolo', '=יולו'],
+  ['lamer.co.il', 'לאמר', '=lamer'], // whole word: "La Mer" cosmetics is someone else
 ];
 
 // How a brand is written on the "brands with a logo" board when its first name isn't the familiar one.
@@ -193,6 +197,8 @@ export const LABELS = {
   'prima-hotels-israel.com': 'מלונות פרימה',
   'brownhotels.com': 'Brown Hotels',
   'mano.co.il': 'מנו ספנות',
+  'yolo.co.il': 'YOLO',
+  'lamer.co.il': 'LAMER',
 };
 
 /**
@@ -280,4 +286,8 @@ export const OWN_LOGOS = {
   'arkia.co.il': { src: '/brands/arkia.png', wide: true },
   'kishrey-teufa.co.il': { src: '/brands/kishrey.svg', wide: true },
   'mano.co.il': { src: '/brands/mano.png', wide: true },
+  // logos the user sent
+  'egalis.co.il': '/brands/egalis.png',
+  'yolo.co.il': { src: '/brands/yolo.png', wide: true },
+  'lamer.co.il': { src: '/brands/lamer.png', wide: true },
 };
