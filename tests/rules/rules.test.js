@@ -13,7 +13,7 @@ const db = (uid) => (uid ? env.authenticatedContext(uid).firestore() : env.unaut
 beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-couponvault',
-    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8180 },
   });
 });
 afterAll(() => env.cleanup());

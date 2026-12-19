@@ -5,7 +5,7 @@ import {
 } from 'firebase/firestore';
 
 // Two modes never touch production; they talk to Firebase emulators on this computer:
-// - `vite --mode emulator`: the automated tests (ports 9099 / 8080, wiped every run).
+// - `vite --mode emulator`: the automated tests (ports 9199 / 8180, wiped every run; off the default 9099 / 8080 so they never clash with another project's emulators).
 // - `vite --mode sandbox`: the test environment for trying changes by hand (`npm run local`, ports 9095 / 8085,
 //   fictional users and coupons).
 export const LOCAL = import.meta.env.MODE === 'sandbox'; // Vite doesn't allow a mode called "local"
@@ -39,6 +39,6 @@ export const db = initializeFirestore(app, {
 
 if (EMULATOR) {
   const host = emulatorHost();
-  connectAuthEmulator(auth, `http://${host}:${LOCAL ? 9095 : 9099}`, { disableWarnings: true });
-  connectFirestoreEmulator(db, host, LOCAL ? 8085 : 8080);
+  connectAuthEmulator(auth, `http://${host}:${LOCAL ? 9095 : 9199}`, { disableWarnings: true });
+  connectFirestoreEmulator(db, host, LOCAL ? 8085 : 8180);
 }
