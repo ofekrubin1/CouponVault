@@ -261,3 +261,30 @@ test('T77 a code older than 7 days is refused, and settings says it expired', as
   await expect(page.getByTestId('invite-code')).toHaveText(/^[A-HJ-NP-Z2-9]{8}$/);
   await b.ctx.close();
 });
+
+test('T101 Settings: "my families" on top; the highlighted family is the one whose code and members show under it', async ({ page }) => {
+  await setup(page, { family: 'בית' });
+  await tab(page, 'הגדרות');
+  const card = page.getByTestId('family-card');
+  await card.getByRole('button', { name: /משפחה חדשה/ }).click();
+  await page.getByLabel('שם המשפחה', { exact: true }).fill('עבודה');
+  await page.getByRole('button', { name: 'צור משפחה' }).click();
+  await tab(page, 'הגדרות');
+  const list = card.getByTestId('my-families');
+  await expect(list.locator('li')).toHaveCount(2);
+  await expect(list.locator('[data-current="true"]')).toContainText('עבודה');
+  const workCode = (await card.getByTestId('invite-code').textContent()).trim();
+
+  // tap the other family: it becomes the highlighted one, with its own code under it
+  await list.getByRole('button', { name: /בית/ }).click();
+  await expect(list.locator('[data-current="true"]')).toContainText('בית');
+  await expect(card.getByTestId('family-details')).toContainText('קוד הזמנה ל"בית"');
+  await expect(card.getByTestId('invite-code')).not.toHaveText(workCode);
+  await expect(page.getByRole('banner')).toContainText('בית'); // still in Settings, now of "בית"
+
+  // rename it right in the list
+  await card.getByRole('button', { name: 'שינוי שם המשפחה' }).click();
+  await card.getByLabel('שם המשפחה').fill('הבית שלנו');
+  await card.getByRole('button', { name: 'שמור' }).click();
+  await expect(card.getByTestId('family-name')).toHaveText('הבית שלנו');
+});

@@ -477,6 +477,6 @@ test('T99 a BuyMe voucher keeps its link; the coupon opens it in BuyMe to see wh
   await d.getByRole('button', { name: 'סגור' }).click();
   // no link saved: opens BuyMe itself, and says the link can be added
   d = await openTicket(page, 'שובר בלי קישור');
-  await expect(d.getByTestId('buyme-link')).toHaveAttribute('href', android ? /^intent:\/\/buyme\.co\.il\/#Intent;/ : 'https://apps.apple.com/il/app/id1255780295');
+  await expect(d.getByTestId('buyme-link')).toHaveAttribute('href', android ? /^intent:\/\/buyme\.co\.il\/#Intent;/ : 'https://buyme.onelink.me/Y7yx/open');
   await expect(d.getByTestId('buyme-link')).toContainText('אפשר להוסיף את הקישור לשובר בעריכה');
 });

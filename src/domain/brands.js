@@ -47,15 +47,18 @@ export const brandDomain = (coupon) => brandDomainOf(coupon.store) || brandDomai
 
 /** BuyMe's site (opened when no voucher link was saved, on a computer). */
 export const BUYME_URL = 'https://buyme.co.il/';
-/** BuyMe in the App Store: on an iPhone that has the app it shows "Open". */
-export const BUYME_APP_STORE = 'https://apps.apple.com/il/app/id1255780295';
+/**
+ * BuyMe's own app link (AppsFlyer OneLink, claimed by the BuyMe iPhone app): iOS opens the app itself; without the
+ * app it goes on to the App Store.
+ */
+export const BUYME_APP_LINK = 'https://buyme.onelink.me/Y7yx/open';
 const BUYME_ANDROID = 'il.co.mintapp.buyme';
 
 /**
  * Where the BuyMe button goes, so a phone that has the app opens it rather than the site.
  * - Android: an intent for the BuyMe app, falling back to the site when the app isn't installed.
  * - iPhone: the app opens buyme.co.il voucher links (Universal Links) — only without "www", which the app doesn't
- *   claim. With no link there is no address the app opens, so the App Store page ("Open" when installed).
+ *   claim. With no link, BuyMe's app link (opens the app; the App Store when it isn't installed).
  */
 export function buymeHref(link, userAgent = '') {
   let url;
@@ -74,7 +77,7 @@ export function buymeHref(link, userAgent = '') {
     const target = url || new URL(BUYME_URL);
     return `intent://${target.host}${target.pathname}${target.search}#Intent;scheme=https;package=${BUYME_ANDROID};S.browser_fallback_url=${encodeURIComponent(web)};end`;
   }
-  if (!url && /iphone|ipad|ipod/i.test(userAgent)) return BUYME_APP_STORE;
+  if (!url && /iphone|ipad|ipod/i.test(userAgent)) return BUYME_APP_LINK;
   return web;
 }
 /** A BuyMe voucher (by store, then title): it can keep the link to the voucher in BuyMe, which lists where it can be used. */

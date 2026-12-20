@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Spinner } from '@/ui';
 import { familyCategories } from '@/domain/family';
 import { withFamilyCategories } from '@/domain/coupon';
@@ -11,6 +11,7 @@ import { AppHeader } from './AppHeader';
 import { BottomNav } from './BottomNav';
 import { Fab } from './Fab';
 import { useCouponSheet } from './useCouponSheet';
+import { clearReopen, startTab } from './reopenTab';
 import { usePhotoPrefetch } from '@/features/coupons/photo/usePhotoPrefetch';
 
 /** The signed-in app for one family: header, current tab, bottom bar, + button and coupon sheets. */
@@ -22,7 +23,8 @@ export function AppShell({ user, family, families, ready, joinCode, alertDays, p
   const requests = useJoinRequests(family.id);
   usePhotoPrefetch(family.id, coupons);
   const sheets = useCouponSheet(coupons);
-  const [tab, setTab] = useState('home');
+  const [tab, setTab] = useState(startTab); // Settings again after a family was picked there
+  useEffect(clearReopen, []);
   // an invite link opened while already in a family: offer to ask to join that one too
   const [pendingInvite, setPendingInvite] = useState(joinCode && !families.some((f) => f.inviteCode === joinCode) ? joinCode : '');
 
