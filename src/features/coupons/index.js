@@ -6,6 +6,8 @@ export { CouponFormSheet } from './form/CouponFormSheet';
 export { CategoryTile, CategoryIcon } from './CategoryTile';
 export { BrandLogo } from './BrandLogo';
 export { BrandMark } from './BrandMark';
+export { BrandsLink } from './brands/BrandsLink';
+export { BrandsBoardSheet } from './brands/BrandsBoardSheet';
 export { ExpiryBadge } from './ExpiryBadge';
 export { categoryStyle, categoryLabel } from './categoryStyle';
 export { useCoupons } from './useCoupons';

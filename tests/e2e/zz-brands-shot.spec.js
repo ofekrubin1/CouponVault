@@ -1,6 +1,6 @@
 // Visual check of the brands board with live logos: SCREENS=1 npx playwright test zz-brands-shot --project=iphone
 import { test } from '@playwright/test';
-import { seed, setup } from './helpers';
+import { seed, setup, tab } from './helpers';
 
 test.skip(!process.env.SCREENS, 'screenshots only on demand');
 
@@ -13,8 +13,11 @@ test('brands board', async ({ page }, info) => {
   ]);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `shots/brands-home-${info.project.name}.png` });
+  await page.getByTestId('fab-add').click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `shots/brands-form-${info.project.name}.png` });
   await page.getByTestId('brands-button').click();
-  const body = page.getByRole('dialog').locator('.overflow-y-auto');
+  const body = page.getByRole('dialog', { name: 'רשתות עם לוגו' }).locator('.overflow-y-auto');
   for (let y = 0; y < 6000; y += 300) {
     await body.evaluate((el, top) => (el.scrollTop = top), y);
     await page.waitForTimeout(250);
@@ -39,4 +42,12 @@ test('form with product type', async ({ page }, info) => {
   await page.getByRole('option', { name: 'מוצר' }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: `shots/form-product-${info.project.name}.png` });
+});
+
+test('settings brands card', async ({ page }, info) => {
+  await setup(page);
+  await tab(page, 'הגדרות');
+  await page.getByTestId('settings-brands').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `shots/brands-settings-${info.project.name}.png` });
 });

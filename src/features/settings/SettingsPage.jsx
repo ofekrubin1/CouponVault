@@ -2,6 +2,7 @@ import { FamilySection } from './sections/FamilySection';
 import { MembersSection } from './sections/MembersSection';
 import { AlertsSection } from './sections/AlertsSection';
 import { AppearanceSection } from './sections/AppearanceSection';
+import { BrandsSection } from './sections/BrandsSection';
 import { CategoriesSection } from './sections/CategoriesSection';
 import { FamiliesSection } from './sections/FamiliesSection';
 import { AccountSection } from './sections/AccountSection';
@@ -15,6 +16,7 @@ export function SettingsPage({ user, family, families, alertDays, requests = [] 
       <AlertsSection user={user} alertDays={alertDays} />
       <AppearanceSection />
       <CategoriesSection family={family} />
+      <BrandsSection />
       <FamiliesSection user={user} family={family} families={families} />
       <AccountSection user={user} />
     </div>

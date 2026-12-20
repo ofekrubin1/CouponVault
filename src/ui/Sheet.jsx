@@ -85,7 +85,12 @@ export function Sheet({ title, onClose, children, footer, actions, label, tall =
   useFocusedFieldVisible(body, vp.keyboard);
 
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && !document.querySelector('[role="alertdialog"]') && requestClose();
+    // only the sheet on top (a sheet can open over another, e.g. the brands board over the coupon form)
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || document.querySelector('[role="alertdialog"]')) return;
+      const sheets = document.querySelectorAll('[role="dialog"]');
+      if (sheets[sheets.length - 1] === sheet.current) requestClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);

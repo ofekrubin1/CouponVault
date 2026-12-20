@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, Sparkles, X } from 'lucide-react';
 import { Sheet } from '@/ui';
 import { BRAND_LIST, searchBrands } from '@/domain/brands';
-import { BrandMark } from '@/features/coupons';
+import { BrandMark } from '../BrandMark';
 
 /** Shown when a logo can't load (e.g. offline): the brand's first letter on the same white tile. */
 function Initial({ name, size }) {

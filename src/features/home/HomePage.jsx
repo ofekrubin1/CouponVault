@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ticket, Plus, Sparkles, AlarmClock, UserPlus } from 'lucide-react';
+import { Ticket, Plus, AlarmClock, UserPlus } from 'lucide-react';
 import { Button, EmptyState, cx } from '@/ui';
 import { money } from '@/domain/format';
 import { CouponRow, categoryLabel } from '@/features/coupons';
@@ -7,23 +7,7 @@ import { SearchBar } from './SearchBar';
 import { CategoryFilter } from './CategoryFilter';
 import { DEFAULT_SORT, SORTS } from '@/domain/homeList';
 import { useHomeView } from './useHomeView';
-import { BrandsBoardSheet } from './brands/BrandsBoardSheet';
-import { BRAND_LIST } from '@/domain/brands';
 
-/** Opens the board of chains whose logo the app shows by itself. */
-function BrandsButton({ onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-testid="brands-button"
-      className="flex shrink-0 items-center gap-1 rounded-full border border-gold/30 bg-gold/[0.10] px-2.5 py-1 text-[11.5px] font-medium text-gold-deep active:scale-[0.97]"
-    >
-      <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
-      {BRAND_LIST.length} רשתות עם לוגו
-    </button>
-  );
-}
 
 /** One line at the top: what's left in vouchers and how many coupons. */
 function Summary({ balance, activeCount }) {
@@ -101,9 +85,7 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
     }
   };
   const [searching, setSearching] = useState(false); // the search field has focus (keyboard open)
-  const [brands, setBrands] = useState(false);
   const view = useHomeView(coupons, alertDays, categories, query, soonOnly, cats, sort);
-  const board = brands && <BrandsBoardSheet onClose={() => setBrands(false)} />;
 
   if (view.active.length === 0) {
     return (
@@ -114,15 +96,11 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
           title="אין קופונים פעילים"
           text="הוסיפו את הקופון הראשון של המשפחה"
           action={
-            <div className="flex flex-col items-center gap-3">
-              <Button variant="primary" icon={Plus} onClick={onAdd}>
-                הוספת קופון
-              </Button>
-              <BrandsButton onClick={() => setBrands(true)} />
-            </div>
+            <Button variant="primary" icon={Plus} onClick={onAdd}>
+              הוספת קופון
+            </Button>
           }
         />
-        {board}
       </>
     );
   }
@@ -163,10 +141,6 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
         )}
       </div>
 
-      <div className="flex justify-center">
-        <BrandsButton onClick={() => setBrands(true)} />
-      </div>
-
       <div className="overflow-hidden rounded-[18px] bg-surface shadow-[0_2px_10px_rgba(10,31,68,0.06)]" data-testid="coupon-list">
         {view.groups.map(({ category, items }) => (
           <section key={category} data-testid="coupon-group" data-category={category}>
@@ -183,8 +157,6 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
         ))}
         {view.shownCount === 0 && <p className="py-10 text-center text-sm font-light text-mute/40">לא נמצאו קופונים</p>}
       </div>
-
-      {board}
     </div>
   );
 }

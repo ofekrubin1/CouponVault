@@ -107,34 +107,51 @@ test('T33 the alert-days setting widens the "about to expire" window', async ({ 
   await expect(ticket(page, 'בעוד 20 יום').getByTestId('row-expiry')).toHaveAttribute('data-urgency', 'gold');
 });
 
-test('T56 the "brands with a logo" board shows every supported chain, searchable, and closes with back', async ({ page }) => {
+test('T56 the "brands with a logo" board: from the coupon form (under the store) and from Settings, searchable, back closes only it', async ({ page }) => {
   await page.route('**/s2/favicons**', (route) => route.fulfill({ path: 'public/icon-192.png', contentType: 'image/png' }));
   const { familyId } = await setup(page);
-  // reachable from the empty home screen too
-  await expect(page.getByTestId('brands-button')).toBeVisible();
   await seed(page, familyId, [{ title: 'שובר', store: 'KFC', type: 'other' }]);
-  // wait for the list: the empty screen's button is replaced by the one under the list (a tap in between is lost)
   await expect(ticket(page, 'שובר')).toBeVisible();
-  const button = page.getByTestId('brands-button');
+  await expect(page.getByTestId('brands-button')).toHaveCount(0); // not on the home screen any more
+
+  // in the coupon form, right under "where can it be used"
+  await page.getByTestId('fab-add').click();
+  const form = page.getByRole('dialog', { name: 'קופון חדש' });
+  await form.getByLabel('שם הקופון').fill('טיוטה');
+  const button = form.getByTestId('brands-button');
   await expect(button).toContainText('רשתות עם לוגו');
   await button.click();
-
   const board = page.getByRole('dialog', { name: 'רשתות עם לוגו' });
   await expect(board.getByTestId('brands-board-header')).toContainText('CouponVault');
   const tiles = board.getByTestId('brand-tile');
   expect(await tiles.count()).toBeGreaterThanOrEqual(90);
   await expect(tiles.first().getByTestId('brand-mark')).toBeVisible();
-
   await board.getByLabel('חיפוש רשת').fill('תו הזהב');
   await expect(tiles).toHaveCount(1);
   await expect(tiles.first()).toContainText('תו הזהב');
   await board.getByLabel('חיפוש רשת').fill('אין כזאת רשת');
   await expect(tiles).toHaveCount(0);
   await expect(board).toContainText('הרשת לא ברשימה');
-
+  // back (and Escape) close the board only: the form stays, with what was typed
   await page.goBack();
   await expect(board).toBeHidden();
-  await expect(page.getByTestId('coupon-list')).toContainText('שובר');
+  await expect(form.getByLabel('שם הקופון')).toHaveValue('טיוטה');
+  await button.click();
+  await expect(board).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(board).toBeHidden();
+  await expect(form).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+  // and in Settings
+  await form.getByLabel('סגור').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'סגירה' }).click();
+  await expect(form).toBeHidden();
+  await tab(page, 'הגדרות');
+  await page.getByTestId('settings-brands').click();
+  await expect(board).toBeVisible();
+  await page.goBack();
+  await expect(board).toBeHidden();
 });
 
 // Regression: with a 60-day alert window, a coupon 37 days away showed "עד <date>" instead of the days left.

@@ -7,6 +7,7 @@ import { useCouponActions } from '../useCouponActions';
 import { CategoryPicker } from './CategoryPicker';
 import { CvvField } from './CvvField';
 import { StoreInput } from './StoreInput';
+import { BrandsLink } from '../brands/BrandsLink';
 import { useCouponForm } from './useCouponForm';
 import { duplicateForm, findSameCode } from '@/domain/couponForm';
 import { isExpired, isUsed } from '@/domain/coupon';
@@ -114,7 +115,14 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
           </Field>
         </div>
 
-        <Field id="store" label="איפה אפשר לממש" aside={<span className="text-[10px] font-light text-mute/45">לא חובה</span>} error={errors.store}>
+        {/* the chains whose logo appears by itself: handy right when choosing the store's name */}
+        <Field
+          id="store"
+          label="איפה אפשר לממש"
+          aside={<span className="text-[10px] font-light text-mute/45">לא חובה</span>}
+          error={errors.store}
+          hint={<BrandsLink />}
+        >
           <StoreInput value={f.store} onChange={set('store')} stores={stores} error={errors.store} />
         </Field>
 
