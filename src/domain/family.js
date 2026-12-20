@@ -36,6 +36,12 @@ export const inviteMessage = (family, origin) =>
 /** Default + the family's own categories (exactly as the family named them), without duplicates. */
 export const familyCategories = (family) => [...new Set([...DEFAULT_CATEGORIES, ...(family.customCategories || [])])];
 
+/** "רובין" → "משפחת רובין"; a name that already says it ("משפחת כהן", "המשפחה של סבא") stays as is. */
+export const familyTitle = (name = '') => {
+  const n = name.trim();
+  return !n || /^(ה?משפח|family\b)/i.test(n) ? n : `משפחת ${n}`;
+};
+
 export const membersOf = (family) => family.members.map((uid) => ({ uid, ...(family.memberInfo?.[uid] || { name: 'משתמש' }) }));
 
 export const memberInfoOf = (user) => ({

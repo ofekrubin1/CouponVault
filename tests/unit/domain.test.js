@@ -477,6 +477,18 @@ describe('brands board', () => {
   });
 });
 
+describe('family title', () => {
+  it('adds "משפחת" only when the name doesn\'t say it already', async () => {
+    const { familyTitle } = await import('@/domain/family');
+    expect(familyTitle('רובין')).toBe('משפחת רובין');
+    expect(familyTitle(' רובין ')).toBe('משפחת רובין');
+    expect(familyTitle('משפחת כהן')).toBe('משפחת כהן');
+    expect(familyTitle('המשפחה של סבא')).toBe('המשפחה של סבא');
+    expect(familyTitle('משפחה מורחבת')).toBe('משפחה מורחבת');
+    expect(familyTitle('')).toBe('');
+  });
+});
+
 describe('Settings: the sliding strip of famous chains', () => {
   it('15 chains, all in the catalog', async () => {
     const { FAMOUS } = await import('@/features/settings/sections/BrandsSection');

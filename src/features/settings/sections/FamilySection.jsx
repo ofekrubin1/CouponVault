@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Copy, Share2, RefreshCw, Check, Pencil, X, Users, KeyRound, ChevronLeft } from 'lucide-react';
 import { Card, Input, useConfirm, useToast } from '@/ui';
 import { regenerateInvite, renameFamily, setCurrentFamily } from '@/data';
-import { inviteExpiry, inviteMessage, isInviteExpired } from '@/domain/family';
+import { familyTitle, inviteExpiry, inviteMessage, isInviteExpired } from '@/domain/family';
 import { reopenOn } from '@/app/reopenTab';
 import { FamilyActions } from '@/features/families';
 import { Count, SectionTitle, SubTitle, iconBtn } from '../SectionTitle';
@@ -121,7 +121,7 @@ export function FamilySection({ user, family, families, requests = [] }) {
       <div className="mt-3 rounded-[16px] border border-accent/15 bg-surface/35 p-4" data-testid="family-details">
         <div className="rounded-[14px] border border-surface/80 bg-surface/45 p-3.5 shadow-inset">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-mute/70">
-            <KeyRound className="h-3.5 w-3.5 text-gold-dark" strokeWidth={1.75} /> קוד הזמנה ל"{family.name}"
+            <KeyRound className="h-3.5 w-3.5 text-gold-dark" strokeWidth={1.75} /> קוד הזמנה ל{familyTitle(family.name)}
           </div>
           <div className="mt-2 flex items-center justify-between gap-2">
             <span dir="ltr" className={`font-mono text-[22px] font-semibold tracking-[0.18em] ${expired ? 'text-mute/40 line-through' : 'text-navy'}`} data-testid="invite-code">

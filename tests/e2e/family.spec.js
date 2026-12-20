@@ -278,7 +278,7 @@ test('T101 Settings: "my families" on top; the highlighted family is the one who
   // tap the other family: it becomes the highlighted one, with its own code under it
   await list.getByRole('button', { name: /בית/ }).click();
   await expect(list.locator('[data-current="true"]')).toContainText('בית');
-  await expect(card.getByTestId('family-details')).toContainText('קוד הזמנה ל"בית"');
+  await expect(card.getByTestId('family-details')).toContainText('קוד הזמנה למשפחת בית');
   await expect(card.getByTestId('invite-code')).not.toHaveText(workCode);
   await expect(page.getByRole('banner')).toContainText('בית'); // still in Settings, now of "בית"
 
