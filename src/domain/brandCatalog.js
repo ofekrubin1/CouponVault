@@ -5,7 +5,8 @@
 // A name starting with "=" must be a whole word (short names like "פז" would otherwise match inside other words).
 // Every domain here was checked to be the brand's real site (its icon is the brand's).
 export const BRANDS = [
-  ['shufersal.co.il', 'שופרסל', 'shufersal', 'תו הזהב', 'tav hazahav'],
+  ['tav-hazahav.co.il', 'תו הזהב', 'tav hazahav'], // before Shufersal: its own logo, even when the store says both
+  ['shufersal.co.il', 'שופרסל', 'shufersal'],
   ['rami-levy.co.il', 'רמי לוי', 'rami levy'],
   ['victoryonline.co.il', 'ויקטורי', 'victory'],
   ['yochananof.co.il', 'יוחננוף'],
@@ -130,11 +131,8 @@ export const BRANDS = [
   ['opticana.co.il', 'אופטיקנה', 'opticana'],
   ['magnolia.co.il', 'מגנוליה', 'magnolia'],
   ['traklin.co.il', 'טרקלין חשמל', 'טרקלין', 'traklin'],
-  ['lior-electric.co.il', 'ליאור חשמל', 'ליאור מוצרי חשמל', 'lior electric'],
-  ['netoneto.co.il', 'חשמל נטו', 'netoneto', 'neto neto'],
   ['soltam.co.il', 'סולתם', 'soltam'],
   ['keter.com', '=כתר', '=keter'],
-  ['homestyle.co.il', 'הום סטייל', 'homestyle', 'home style'],
   ['sohocenter.co.il', 'סוהו', '=soho', 'soho design'],
   ['dr-gav.co.il', 'ד"ר גב', 'דוקטור גב', 'dr gav', 'drgav'],
   ['mexicana.co.il', 'מקסיקנה', 'mexicana'],
@@ -154,7 +152,6 @@ export const BRANDS = [
 
 // How a brand is written on the "brands with a logo" board when its first name isn't the familiar one.
 export const LABELS = {
-  'shufersal.co.il': 'שופרסל · תו הזהב',
   'hm.com': 'H&M',
   'h-o.co.il': 'H&O',
   'ksp.co.il': 'KSP',
@@ -178,9 +175,7 @@ export const LABELS = {
   'weshoes.co.il': 'WeShoes',
   's-wear.co.il': 'S-wear',
   'garmin.co.il': 'Garmin',
-  'netoneto.co.il': 'חשמל נטו',
   'keter.com': 'כתר',
-  'homestyle.co.il': 'Homestyle',
   'sohocenter.co.il': 'SOHO',
   'japan-japan.co.il': 'JAPAN-JAPAN',
   'joya.co.il': 'Joya',
@@ -255,11 +250,8 @@ export const OWN_LOGOS = {
   'opticana.co.il': '/brands/opticana.png',
   'magnolia.co.il': { src: '/brands/magnolia.png', wide: true },
   'traklin.co.il': '/brands/traklin.png',
-  'lior-electric.co.il': { src: '/brands/lior.svg', wide: true },
-  'netoneto.co.il': { src: '/brands/netoneto.png', wide: true },
   'soltam.co.il': { src: '/brands/soltam.png', wide: true },
   'keter.com': '/brands/keter.png',
-  'homestyle.co.il': { src: '/brands/homestyle.png', wide: true },
   'sohocenter.co.il': { src: '/brands/soho.png', wide: true },
   'dr-gav.co.il': { src: '/brands/drgav.png', wide: true },
   'mexicana.co.il': { src: '/brands/mexicana.png', wide: true },
@@ -275,4 +267,11 @@ export const OWN_LOGOS = {
   'egalis.co.il': '/brands/egalis.png',
   'yolo.co.il': { src: '/brands/yolo.png', wide: true },
   'lamer.co.il': { src: '/brands/lamer.png', wide: true },
+  'golfco.co.il': '/brands/golfco.png',
+  'delta.co.il': { src: '/brands/delta.png', wide: true },
+  'steimatzky.co.il': { src: '/brands/steimatzky.png', wide: true },
+  'factory54.co.il': { src: '/brands/factory54.png', wide: true },
+  'rami-levy.co.il': { src: '/brands/ramilevy.png', wide: true },
+  'shufersal.co.il': { src: '/brands/shufersal.png', wide: true },
+  'tav-hazahav.co.il': { src: '/brands/tavhazahav.png', wide: true },
 };

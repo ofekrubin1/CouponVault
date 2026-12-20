@@ -163,6 +163,10 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
         )}
       </div>
 
+      <div className="flex justify-center">
+        <BrandsButton onClick={() => setBrands(true)} />
+      </div>
+
       <div className="overflow-hidden rounded-[18px] bg-surface shadow-[0_2px_10px_rgba(10,31,68,0.06)]" data-testid="coupon-list">
         {view.groups.map(({ category, items }) => (
           <section key={category} data-testid="coupon-group" data-category={category}>
@@ -180,9 +184,6 @@ export function HomePage({ coupons, categories, alertDays, requests = [], onOpen
         {view.shownCount === 0 && <p className="py-10 text-center text-sm font-light text-mute/40">לא נמצאו קופונים</p>}
       </div>
 
-      <div className="flex justify-center pt-1">
-        <BrandsButton onClick={() => setBrands(true)} />
-      </div>
       {board}
     </div>
   );

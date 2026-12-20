@@ -303,7 +303,7 @@ describe('brand logos', () => {
   it('a store that is a link uses that site', () => expect(brandDomainOf('http://www.htzone.co.il/voucher-zone/10')).toBe('htzone.co.il'));
   it('the added Israeli chains', () => {
     const cases = {
-      'דרים קארד': 'dreamcard.co.il', KFC: 'kfc.co.il', 'תו הזהב': 'shufersal.co.il', 'כרטיס חבר': 'hvr.co.il', חבר: 'hvr.co.il',
+      'דרים קארד': 'dreamcard.co.il', KFC: 'kfc.co.il', 'תו הזהב': 'tav-hazahav.co.il', 'כרטיס חבר': 'hvr.co.il', חבר: 'hvr.co.il',
       'משלוחה': 'mishloha.co.il', 'גלידה גולדה': 'goldaglida.co.il', "פאפא ג'ונס": 'papajohns.co.il',
       'ג׳פניקה': 'japanika.net', 'זארה הום': 'zarahome.com', 'Pull&Bear': 'pullandbear.com', 'Factory 54': 'factory54.co.il',
       'מקס סטוק': 'maxstock.co.il', 'AM:PM': 'ampm.co.il', 'פז': 'paz.co.il', 'תחנת פז': 'paz.co.il', 'Yellow': 'yellow.co.il', 'סונול': 'sonol.co.il',
@@ -447,7 +447,7 @@ describe('brands board', () => {
   });
   it('search matches Hebrew, English and partial names', () => {
     expect(searchBrands('').length).toBe(BRAND_LIST.length);
-    expect(searchBrands('תו הזהב').map((b) => b.domain)).toEqual(['shufersal.co.il']);
+    expect(searchBrands('תו הזהב').map((b) => b.domain)).toEqual(['tav-hazahav.co.il']);
     expect(searchBrands('KFC').map((b) => b.domain)).toEqual(['kfc.co.il']);
     expect(searchBrands('זארה').map((b) => b.domain).sort()).toEqual(['zara.com', 'zarahome.com']);
     expect(searchBrands('xyz-nothing')).toEqual([]);

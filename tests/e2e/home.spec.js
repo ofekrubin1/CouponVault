@@ -127,7 +127,7 @@ test('T56 the "brands with a logo" board shows every supported chain, searchable
 
   await board.getByLabel('חיפוש רשת').fill('תו הזהב');
   await expect(tiles).toHaveCount(1);
-  await expect(tiles.first()).toContainText('שופרסל');
+  await expect(tiles.first()).toContainText('תו הזהב');
   await board.getByLabel('חיפוש רשת').fill('אין כזאת רשת');
   await expect(tiles).toHaveCount(0);
   await expect(board).toContainText('הרשת לא ברשימה');
