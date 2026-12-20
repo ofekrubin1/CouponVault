@@ -152,8 +152,24 @@ test('T56 the "brands with a logo" board: from the coupon form (under the store)
   const strip = page.getByTestId('brands-strip');
   await strip.scrollIntoViewIfNeeded();
   await expect(strip.getByTestId('settings-brand-sample')).toHaveCount(30);
-  const start = await strip.evaluate((el) => el.scrollLeft);
-  await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(start + 10);
+  const at = async () => Number(await strip.getByTestId('brands-strip-track').getAttribute('data-x'));
+  const start = await at();
+  await expect.poll(at).toBeLessThan(start - 10); // sliding by itself
+  // a finger drags it the other way, and it stays put while held
+  const box = await strip.boundingBox();
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 60, y);
+  await page.mouse.down();
+  const before = await at();
+  await page.mouse.move(box.x + 160, y, { steps: 5 });
+  const half = await strip.getByTestId('brands-strip-track').evaluate((el) => el.scrollWidth / 2);
+  const moved = async () => ((((await at()) - before) % half) + half) % half; // it wraps around after one row
+  await expect.poll(moved).toBeGreaterThan(90);
+  expect(await moved()).toBeLessThan(110);
+  const held = await at();
+  await page.waitForTimeout(400);
+  expect(await at()).toBe(held);
+  await page.mouse.up();
   await expect(board).toBeHidden(); // the strip itself doesn't open the list
   await page.getByTestId('settings-brands').click(); // "לרשימה": all of them
   await expect(board.getByTestId('brand-tile')).not.toHaveCount(0);

@@ -10,64 +10,75 @@ export const FAMOUS = [
   'castro.com', 'fox.co.il', 'ikea.co.il', 'mcdonalds.co.il', 'aroma.co.il',
   'buyme.co.il', 'terminalx.com', 'nike.com', 'kfc.co.il', 'cinema-city.co.il',
 ];
-const SPEED = 0.35; // px per frame
-const RESUME_MS = 2500; // after a finger lets go
+const SPEED = 0.03; // px per ms (30px a second), by the clock: the same pace at any frame rate
+const RESUME_MS = 2000; // after a finger lets go
 
 /**
- * The logos slide sideways by themselves, endlessly (the row is drawn twice and wraps around); a finger can drag
- * them too, and the slide picks up again a moment later. Still for "reduce motion".
+ * The logos slide sideways by themselves, endlessly: the row is drawn twice and moved with a GPU transform (smooth,
+ * sub-pixel — moving the scroll position instead jumps whole pixels and stutters), wrapping around after one row.
+ * A finger drags it sideways (vertical swipes still scroll the page); it picks up again a moment after. Under
+ * "reduce motion" it only moves by hand.
  */
 function LogoStrip() {
-  const ref = useRef(null);
+  const box = useRef(null);
+  const track = useRef(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let pos = el.scrollLeft;
-    let held = false;
+    const el = box.current;
+    const row = track.current;
+    if (!el || !row) return undefined;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let x = 0;
+    let drag = null; // { id, lastX }
     let resume = 0;
+    let last = performance.now();
     let frame;
-    const tick = () => {
-      const half = el.scrollWidth / 2;
-      if (!held && Date.now() > resume && half > el.clientWidth) {
-        pos += SPEED;
-        if (pos >= half) pos -= half;
-        el.scrollLeft = pos;
-      } else {
-        pos = el.scrollLeft % (half || 1); // the finger moved it: carry on from there
-      }
+    const tick = (now) => {
+      const dt = Math.min(now - last, 100); // a hidden tab / long frame: don't leap
+      last = now;
+      const half = row.scrollWidth / 2;
+      if (!drag && !still && now > resume) x -= SPEED * dt;
+      if (half > 0) x = ((x % half) - half) % half; // keep it within one row: (-half, 0]
+      row.style.transform = `translate3d(${x}px,0,0)`;
+      row.dataset.x = String(Math.round(x));
       frame = requestAnimationFrame(tick);
     };
-    const hold = () => {
-      held = true;
+    const down = (e) => {
+      drag = { id: e.pointerId, lastX: e.clientX };
     };
-    const release = () => {
-      held = false;
-      resume = Date.now() + RESUME_MS;
+    const move = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      x += e.clientX - drag.lastX;
+      drag.lastX = e.clientX;
     };
-    el.addEventListener('pointerdown', hold);
-    el.addEventListener('touchstart', hold, { passive: true });
-    window.addEventListener('pointerup', release);
-    window.addEventListener('touchend', release);
+    const up = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      resume = performance.now() + RESUME_MS;
+    };
+    el.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      el.removeEventListener('pointerdown', hold);
-      el.removeEventListener('touchstart', hold);
-      window.removeEventListener('pointerup', release);
-      window.removeEventListener('touchend', release);
+      el.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
     };
   }, []);
 
   return (
     <div
-      ref={ref}
+      ref={box}
       dir="ltr"
-      className="no-scrollbar relative -mx-5 mt-3 overflow-x-auto px-5 [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)]"
+      className="relative -mx-5 mt-3 touch-pan-y select-none overflow-hidden px-5 [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)]"
       data-testid="brands-strip"
     >
-      <div className="flex w-max gap-2 py-1">
+      <div ref={track} className="flex w-max gap-2 py-1 will-change-transform" data-testid="brands-strip-track">
         {[...FAMOUS, ...FAMOUS].map((d, i) => (
-          <span key={i} className="w-[64px] shrink-0" aria-hidden={i >= FAMOUS.length}>
+          <span key={i} className="pointer-events-none w-[64px] shrink-0" aria-hidden={i >= FAMOUS.length}>
             <BrandMark domain={d} size={36} shape="wide" testId="settings-brand-sample" />
           </span>
         ))}
