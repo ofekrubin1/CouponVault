@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { planRedemption, rebalance, summarize, isExpiringSoon, balanceOf, balanceAfterUndo } from '@/domain/coupon';
 import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField, duplicateForm, findSameCode } from '@/domain/couponForm';
-import { isBuyme } from '@/domain/brands';
+import { isBuyme, buymeHref } from '@/domain/brands';
 import { couponCategories, resolveCategories, withFamilyCategories } from '@/domain/coupon';
 import { isUrl, urlHost, displayStore, splitLinks } from '@/domain/links';
 import { brandDomain, brandDomainOf, logoUrl, logoSources, isOwnLogo, isWideLogo, BRAND_LIST, searchBrands } from '@/domain/brands';
@@ -45,6 +45,28 @@ describe('balances', () => {
     expect(isExpiringSoon({ expiry: '2026-12-30' }, 14, NOW)).toBe(false);
     expect(isExpiringSoon({ expiry: '2026-11-01' }, 14, NOW)).toBe(false);
     expect(isExpiringSoon({}, 14, NOW)).toBe(false);
+  });
+});
+
+describe('BuyMe button opens the app when the phone has it', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36';
+  it('iPhone: the voucher link without "www" (the only host the app claims)', () => {
+    expect(buymeHref('https://www.buyme.co.il/giftcard/abc?x=1', IPHONE)).toBe('https://buyme.co.il/giftcard/abc?x=1');
+    expect(buymeHref('buyme.co.il/L/xyz', IPHONE)).toBe('https://buyme.co.il/L/xyz');
+    expect(buymeHref('', IPHONE)).toBe('https://apps.apple.com/il/app/id1255780295');
+  });
+  it('Android: an intent for the BuyMe app, falling back to the site', () => {
+    expect(buymeHref('https://www.buyme.co.il/giftcard/abc', ANDROID)).toBe(
+      'intent://buyme.co.il/giftcard/abc#Intent;scheme=https;package=il.co.mintapp.buyme;S.browser_fallback_url=https%3A%2F%2Fbuyme.co.il%2Fgiftcard%2Fabc;end',
+    );
+    expect(buymeHref('', ANDROID)).toBe('intent://buyme.co.il/#Intent;scheme=https;package=il.co.mintapp.buyme;S.browser_fallback_url=https%3A%2F%2Fbuyme.co.il%2F;end');
+  });
+  it('a computer, or a link elsewhere, opens as is', () => {
+    expect(buymeHref('https://buyme.co.il/giftcard/abc', 'Windows')).toBe('https://buyme.co.il/giftcard/abc');
+    expect(buymeHref('', 'Windows')).toBe('https://buyme.co.il/');
+    expect(buymeHref('https://bit.ly/abc', IPHONE)).toBe('https://bit.ly/abc');
+    expect(buymeHref('https://bit.ly/abc', ANDROID)).toBe('https://bit.ly/abc');
   });
 });
 

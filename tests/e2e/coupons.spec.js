@@ -441,7 +441,8 @@ test('T98 adding a voucher whose code the family already has asks first (any sto
   await expect(ask.getByRole('button', { name: 'שמירה בכל זאת' })).toBeVisible();
 });
 
-test('T99 a BuyMe voucher keeps its link; the coupon opens it in BuyMe to see where it can be used', async ({ page }) => {
+test('T99 a BuyMe voucher keeps its link; the coupon opens it in BuyMe to see where it can be used', async ({ page }, info) => {
+  const android = info.project.name === 'android';
   const { familyId } = await setup(page);
   await seed(page, familyId, [{ title: 'שובר בלי קישור', store: 'BuyMe', type: 'money', value: 100, code: 'BM-1' }]);
   await page.getByTestId('fab-add').click();
@@ -464,12 +465,18 @@ test('T99 a BuyMe voucher keeps its link; the coupon opens it in BuyMe to see wh
 
   let d = await openTicket(page, 'מתנה');
   const open = d.getByTestId('buyme-link');
-  await expect(open).toHaveAttribute('href', 'https://buyme.co.il/giftcard/demo-123');
-  await expect(open).toHaveAttribute('target', '_blank');
+  // in the BuyMe app when the phone has it: Android by an intent, iPhone by the voucher link itself
+  if (android) {
+    await expect(open).toHaveAttribute('href', /^intent:\/\/buyme\.co\.il\/giftcard\/demo-123#Intent;scheme=https;package=il\.co\.mintapp\.buyme;/);
+    await expect(open).not.toHaveAttribute('target', /.*/);
+  } else {
+    await expect(open).toHaveAttribute('href', 'https://buyme.co.il/giftcard/demo-123');
+    await expect(open).toHaveAttribute('target', '_blank');
+  }
   await expect(open).toContainText('פתיחת השובר ב-BuyMe');
   await d.getByRole('button', { name: 'סגור' }).click();
   // no link saved: opens BuyMe itself, and says the link can be added
   d = await openTicket(page, 'שובר בלי קישור');
-  await expect(d.getByTestId('buyme-link')).toHaveAttribute('href', 'https://buyme.co.il/');
+  await expect(d.getByTestId('buyme-link')).toHaveAttribute('href', android ? /^intent:\/\/buyme\.co\.il\/#Intent;/ : 'https://apps.apple.com/il/app/id1255780295');
   await expect(d.getByTestId('buyme-link')).toContainText('אפשר להוסיף את הקישור לשובר בעריכה');
 });

@@ -45,8 +45,38 @@ export function searchBrands(query, list = BRAND_LIST) {
 /** The brand's domain for a coupon (store first, then title), or null. */
 export const brandDomain = (coupon) => brandDomainOf(coupon.store) || brandDomainOf(coupon.title);
 
-/** BuyMe's site; its link opens the BuyMe app on a phone that has it. */
+/** BuyMe's site (opened when no voucher link was saved, on a computer). */
 export const BUYME_URL = 'https://buyme.co.il/';
+/** BuyMe in the App Store: on an iPhone that has the app it shows "Open". */
+export const BUYME_APP_STORE = 'https://apps.apple.com/il/app/id1255780295';
+const BUYME_ANDROID = 'il.co.mintapp.buyme';
+
+/**
+ * Where the BuyMe button goes, so a phone that has the app opens it rather than the site.
+ * - Android: an intent for the BuyMe app, falling back to the site when the app isn't installed.
+ * - iPhone: the app opens buyme.co.il voucher links (Universal Links) — only without "www", which the app doesn't
+ *   claim. With no link there is no address the app opens, so the App Store page ("Open" when installed).
+ */
+export function buymeHref(link, userAgent = '') {
+  let url;
+  try {
+    url = link ? new URL(/^https?:\/\//i.test(link) ? link : `https://${link}`) : null;
+  } catch {
+    url = null;
+  }
+  if (url && /(^|\.)buyme\.co\.il$/i.test(url.hostname)) {
+    url.hostname = 'buyme.co.il';
+    url.protocol = 'https:';
+  }
+  const web = url ? url.href : BUYME_URL;
+  if (url && url.hostname !== 'buyme.co.il') return web; // a link elsewhere (a short link…): as is
+  if (/android/i.test(userAgent)) {
+    const target = url || new URL(BUYME_URL);
+    return `intent://${target.host}${target.pathname}${target.search}#Intent;scheme=https;package=${BUYME_ANDROID};S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  }
+  if (!url && /iphone|ipad|ipod/i.test(userAgent)) return BUYME_APP_STORE;
+  return web;
+}
 /** A BuyMe voucher (by store, then title): it can keep the link to the voucher in BuyMe, which lists where it can be used. */
 export const isBuyme = (coupon) => brandDomain(coupon) === 'buyme.co.il';
 

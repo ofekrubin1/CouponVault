@@ -1,6 +1,5 @@
 import { ExternalLink } from 'lucide-react';
-import { BUYME_URL } from '@/domain/brands';
-import { toHref } from '@/domain/links';
+import { buymeHref } from '@/domain/brands';
 import { BrandMark } from '../BrandMark';
 
 /**
@@ -9,10 +8,12 @@ import { BrandMark } from '../BrandMark';
  */
 export function BuymeLink({ coupon }) {
   const link = (coupon.link || '').trim();
+  const href = buymeHref(link, navigator.userAgent);
+  const app = href.startsWith('intent:'); // Android hands it to the app: no empty tab left behind
   return (
     <a
-      href={link ? toHref(link) : BUYME_URL}
-      target="_blank"
+      href={href}
+      target={app ? undefined : '_blank'}
       rel="noopener noreferrer"
       data-testid="buyme-link"
       className="glass-card flex items-center gap-3 rounded-[18px] px-3.5 py-3 active:scale-[0.99]"
