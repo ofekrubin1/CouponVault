@@ -70,6 +70,7 @@ export function buymeHref(link, userAgent = '') {
   if (url && /(^|\.)buyme\.co\.il$/i.test(url.hostname)) {
     url.hostname = 'buyme.co.il';
     url.protocol = 'https:';
+    if (url.pathname === '/' && !url.search) url = null; // just BuyMe's home page: same as no voucher link
   }
   const web = url ? url.href : BUYME_URL;
   if (url && url.hostname !== 'buyme.co.il') return web; // a link elsewhere (a short link…): as is

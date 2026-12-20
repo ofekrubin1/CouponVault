@@ -55,6 +55,7 @@ describe('BuyMe button opens the app when the phone has it', () => {
     expect(buymeHref('https://www.buyme.co.il/giftcard/abc?x=1', IPHONE)).toBe('https://buyme.co.il/giftcard/abc?x=1');
     expect(buymeHref('buyme.co.il/L/xyz', IPHONE)).toBe('https://buyme.co.il/L/xyz');
     expect(buymeHref('', IPHONE)).toBe('https://buyme.onelink.me/Y7yx/open');
+    expect(buymeHref('https://www.buyme.co.il/', IPHONE)).toBe('https://buyme.onelink.me/Y7yx/open'); // the home page isn't a voucher
   });
   it('Android: an intent for the BuyMe app, falling back to the site', () => {
     expect(buymeHref('https://www.buyme.co.il/giftcard/abc', ANDROID)).toBe(
