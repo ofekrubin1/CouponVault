@@ -172,12 +172,14 @@ test('T56 the "brands with a logo" board: from the coupon form (under the store)
   // a flick to the right: it glides on after letting go, and keeps sliding that way
   await page.mouse.move(box.x + 240, y, { steps: 4 });
   await page.mouse.up();
-  const released = await at();
-  await page.waitForTimeout(300);
-  expect(((((await at()) - released) % half) + half) % half).toBeGreaterThan(20); // still moving right: the glide
-  const settled = await at();
-  await page.waitForTimeout(1500);
-  expect(((((await at()) - settled) % half) + half) % half).toBeGreaterThan(20); // and keeps sliding that way
+  // moved right (wrap-aware: a move left would read as almost a whole row)
+  const wentRight = (from) => async () => {
+    const d = ((((await at()) - from) % half) + half) % half;
+    return d > 20 && d < half / 2;
+  };
+  await expect.poll(wentRight(await at())).toBe(true); // glides on to the right
+  await page.waitForTimeout(800);
+  await expect.poll(wentRight(await at())).toBe(true); // and keeps sliding that way
   await expect(board).toBeHidden(); // the strip itself doesn't open the list
   await page.getByTestId('settings-brands').click(); // "לרשימה": all of them
   await expect(board.getByTestId('brand-tile')).not.toHaveCount(0);
