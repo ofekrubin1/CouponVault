@@ -11,13 +11,15 @@ export const FAMOUS = [
   'buyme.co.il', 'terminalx.com', 'nike.com', 'kfc.co.il', 'cinema-city.co.il',
 ];
 const SPEED = 0.03; // px per ms (30px a second), by the clock: the same pace at any frame rate
-const RESUME_MS = 2000; // after a finger lets go
+const GLIDE_MS = 450; // after a flick, how fast the glide settles back to the steady pace
+const MAX_FLICK = 3; // px per ms
 
 /**
  * The logos slide sideways by themselves, endlessly: the row is drawn twice and moved with a GPU transform (smooth,
  * sub-pixel — moving the scroll position instead jumps whole pixels and stutters), wrapping around after one row.
- * A finger drags it sideways (vertical swipes still scroll the page); it picks up again a moment after. Under
- * "reduce motion" it only moves by hand.
+ * A finger drags it sideways (vertical swipes still scroll the page). Let go and it glides on at the finger's speed,
+ * easing back to the steady pace, in the direction it was flicked. Under "reduce motion" it only moves by hand
+ * (a flick still glides to a stop).
  */
 function LogoStrip() {
   const box = useRef(null);
@@ -28,32 +30,44 @@ function LogoStrip() {
     if (!el || !row) return undefined;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let x = 0;
-    let drag = null; // { id, lastX }
-    let resume = 0;
+    let dir = -1; // the steady slide: leftwards, until a flick says otherwise
+    let v = still ? 0 : dir * SPEED; // px per ms
+    let drag = null; // { id, lastX, lastT, v }
     let last = performance.now();
     let frame;
     const tick = (now) => {
       const dt = Math.min(now - last, 100); // a hidden tab / long frame: don't leap
       last = now;
       const half = row.scrollWidth / 2;
-      if (!drag && !still && now > resume) x -= SPEED * dt;
+      if (!drag) {
+        const steady = still ? 0 : dir * SPEED;
+        v = steady + (v - steady) * Math.exp(-dt / GLIDE_MS); // glide, easing back to the steady pace
+        x += v * dt;
+      }
       if (half > 0) x = ((x % half) - half) % half; // keep it within one row: (-half, 0]
       row.style.transform = `translate3d(${x}px,0,0)`;
       row.dataset.x = String(Math.round(x));
       frame = requestAnimationFrame(tick);
     };
     const down = (e) => {
-      drag = { id: e.pointerId, lastX: e.clientX };
+      drag = { id: e.pointerId, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
     };
     const move = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      x += e.clientX - drag.lastX;
+      const dx = e.clientX - drag.lastX;
+      const dt = Math.max(e.timeStamp - drag.lastT, 1);
+      x += dx;
+      drag.v = 0.7 * (dx / dt) + 0.3 * drag.v; // the finger's speed, smoothed
       drag.lastX = e.clientX;
+      drag.lastT = e.timeStamp;
     };
     const up = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
+      // a finger that stopped before lifting doesn't fling it
+      const fresh = e.timeStamp - drag.lastT < 80;
+      v = fresh ? Math.max(-MAX_FLICK, Math.min(MAX_FLICK, drag.v)) : 0;
+      if (Math.abs(v) > SPEED) dir = Math.sign(v); // carry on the way it was flicked
       drag = null;
-      resume = performance.now() + RESUME_MS;
     };
     el.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
