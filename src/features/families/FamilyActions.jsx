@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, LogIn, Users } from 'lucide-react';
 import { createFamily, requestToJoin, setCurrentFamily } from '@/data';
-import { Button, Card, Field, IconTile, Input, cx, useToast } from '@/ui';
+import { Button, Card, Field, IconTile, Input, useToast } from '@/ui';
 import { normalizeInviteCode } from '@/domain/family';
 
 /** Create-a-family / join-with-code. Used on the welcome screen and in settings. */
@@ -57,18 +57,35 @@ export function FamilyActions({ user, families = [], initialCode = '', compact =
     }
   }
 
+  if (!mode && compact) {
+    // in Settings: two slim buttons side by side
+    const slim = 'flex h-10 items-center justify-center gap-1.5 rounded-[12px] border border-surface/80 bg-surface/60 text-[13px] font-medium text-ink shadow-btn2 active:scale-[0.98]';
+    return (
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setMode('create')} className={slim}>
+          <Plus className="h-4 w-4 text-navy/70" strokeWidth={2} />
+          משפחה חדשה
+        </button>
+        <button type="button" onClick={() => setMode('join')} className={slim}>
+          <LogIn className="h-4 w-4 text-gold-dark" strokeWidth={2} />
+          הצטרפות בקוד
+        </button>
+      </div>
+    );
+  }
+
   if (!mode) {
     return (
-      <div className={cx('grid grid-cols-2 gap-3', compact && 'gap-2')}>
-        <Card onClick={() => setMode('create')} className={cx('flex flex-col items-center gap-2 text-center', compact ? '!p-3.5' : '!p-5')}>
-          <IconTile icon={Plus} tone="navy" size={compact ? 36 : 44} />
+      <div className="grid grid-cols-2 gap-3">
+        <Card onClick={() => setMode('create')} className="flex flex-col items-center gap-2 !p-5 text-center">
+          <IconTile icon={Plus} tone="navy" size={44} />
           <span className="text-sm font-semibold text-ink">משפחה חדשה</span>
-          {!compact && <span className="text-[11px] font-light text-mute/50">פותחים ומזמינים אחרים</span>}
+          <span className="text-[11px] font-light text-mute/50">פותחים ומזמינים אחרים</span>
         </Card>
-        <Card onClick={() => setMode('join')} className={cx('flex flex-col items-center gap-2 text-center', compact ? '!p-3.5' : '!p-5')}>
-          <IconTile icon={LogIn} tone="gold" size={compact ? 36 : 44} />
+        <Card onClick={() => setMode('join')} className="flex flex-col items-center gap-2 !p-5 text-center">
+          <IconTile icon={LogIn} tone="gold" size={44} />
           <span className="text-sm font-semibold text-ink">הצטרפות בקוד</span>
-          {!compact && <span className="text-[11px] font-light text-mute/50">קיבלת קוד מבן משפחה?</span>}
+          <span className="text-[11px] font-light text-mute/50">קיבלת קוד מבן משפחה?</span>
         </Card>
       </div>
     );
