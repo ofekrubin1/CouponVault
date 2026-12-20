@@ -4,9 +4,14 @@ import { Card, Input, useConfirm, useToast } from '@/ui';
 import { regenerateInvite, renameFamily } from '@/data';
 import { inviteExpiry, inviteMessage, isInviteExpired } from '@/domain/family';
 import { SectionTitle, iconBtn } from '../SectionTitle';
+import { Members, LeaveFamilyButton } from './MembersSection';
+import { Families } from './FamiliesSection';
 
-/** Current family: name (editable) and the invite code with copy / share / regenerate. */
-export function FamilySection({ family }) {
+/**
+ * Everything about the family in one card: the current family's name (editable) and invite code, its members and
+ * join requests, my other families (switch) / create or join another, and leaving.
+ */
+export function FamilySection({ user, family, families, requests = [] }) {
   const toast = useToast();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
@@ -38,8 +43,8 @@ export function FamilySection({ family }) {
   };
 
   return (
-    <Card gold>
-      <SectionTitle icon={HomeIcon}>המשפחה הנוכחית</SectionTitle>
+    <Card gold data-testid="family-card">
+      <SectionTitle icon={HomeIcon}>המשפחה</SectionTitle>
       {editing ? (
         <div className="flex gap-2">
           <div className="flex-1">
@@ -102,6 +107,10 @@ export function FamilySection({ family }) {
           {expired ? 'הקוד פג תוקף. צרו קוד חדש (🔄) כדי להזמין' : until ? `בתוקף עד ${until.toLocaleDateString('he-IL')} · מי שמצטרף צריך אישור של חבר במשפחה` : 'בתוקף ל-7 ימים · מי שמצטרף צריך אישור של חבר במשפחה'}
         </p>
       </div>
+
+      <Members user={user} family={family} requests={requests} />
+      <Families user={user} family={family} families={families} />
+      <LeaveFamilyButton user={user} family={family} families={families} />
     </Card>
   );
 }

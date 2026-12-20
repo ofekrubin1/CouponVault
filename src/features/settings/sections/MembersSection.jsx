@@ -1,8 +1,8 @@
-import { Users, Check, X } from 'lucide-react';
-import { Avatar, Card, useConfirm, useToast } from '@/ui';
+import { Check, X } from 'lucide-react';
+import { Avatar, useConfirm, useToast } from '@/ui';
 import { approveRequest, declineRequest, removeMember, setCurrentFamily } from '@/data';
 import { membersOf } from '@/domain/family';
-import { Count, SectionTitle } from '../SectionTitle';
+import { Count, SubTitle } from '../SectionTitle';
 
 /** People who asked to join with the code: any member lets them in or declines. */
 function JoinRequests({ family, requests }) {
@@ -46,8 +46,8 @@ function JoinRequests({ family, requests }) {
   );
 }
 
-/** Join requests, the members list (remove others) and leaving the family. */
-export function MembersSection({ user, family, families, requests = [] }) {
+/** Inside the family card: join requests and the members list (remove others). */
+export function Members({ user, family, requests = [] }) {
   const toast = useToast();
   const confirm = useConfirm();
   const members = membersOf(family);
@@ -59,26 +59,9 @@ export function MembersSection({ user, family, families, requests = [] }) {
     toast(`${m.name} הוסר מהמשפחה`);
   };
 
-  const leave = async () => {
-    const last = family.members.length === 1;
-    const ok = await confirm({
-      title: `לעזוב את "${family.name}"?`,
-      message: last ? 'אתה החבר האחרון. אחרי שתעזוב, אף אחד לא יוכל לראות את הקופונים של המשפחה.' : 'תוכל לחזור בעזרת קוד הזמנה.',
-      confirmText: 'עזוב',
-      danger: true,
-    });
-    if (!ok) return;
-    const other = families.find((f) => f.id !== family.id);
-    removeMember(family.id, user.uid);
-    setCurrentFamily(user.uid, other?.id || null);
-    toast('עזבת את המשפחה');
-  };
-
   return (
-    <Card>
-      <SectionTitle icon={Users} aside={<Count n={members.length} />}>
-        חברים
-      </SectionTitle>
+    <>
+      <SubTitle aside={<Count n={members.length} />}>חברים</SubTitle>
       <JoinRequests family={family} requests={requests} />
       <ul className="divide-y divide-navy/[0.05]" data-testid="members">
         {members.map((m) => (
@@ -101,9 +84,32 @@ export function MembersSection({ user, family, families, requests = [] }) {
           </li>
         ))}
       </ul>
-      <button type="button" onClick={leave} className="mt-3 w-full rounded-[14px] border border-danger/20 bg-surface/60 py-2.5 text-sm font-medium text-danger shadow-btn2">
-        עזיבת המשפחה
-      </button>
-    </Card>
+    </>
+  );
+}
+
+/** Leaving the current family (moves to another of mine, if any). */
+export function LeaveFamilyButton({ user, family, families }) {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const leave = async () => {
+    const last = family.members.length === 1;
+    const ok = await confirm({
+      title: `לעזוב את "${family.name}"?`,
+      message: last ? 'אתה החבר האחרון. אחרי שתעזוב, אף אחד לא יוכל לראות את הקופונים של המשפחה.' : 'תוכל לחזור בעזרת קוד הזמנה.',
+      confirmText: 'עזוב',
+      danger: true,
+    });
+    if (!ok) return;
+    const other = families.find((f) => f.id !== family.id);
+    removeMember(family.id, user.uid);
+    setCurrentFamily(user.uid, other?.id || null);
+    toast('עזבת את המשפחה');
+  };
+
+  return (
+    <button type="button" onClick={leave} className="mt-4 w-full rounded-[14px] border border-danger/20 bg-surface/60 py-2.5 text-sm font-medium text-danger shadow-btn2">
+      עזיבת המשפחה
+    </button>
   );
 }

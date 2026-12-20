@@ -138,7 +138,7 @@ test('T11 several families: switcher in the header keeps their coupons apart', a
   await setup(page, { family: 'בית' });
   await addCoupon(page, { title: 'קופון של הבית', store: 'איקאה', value: 100 });
   await tab(page, 'הגדרות');
-  await page.getByTestId('my-families').locator('..').getByRole('button', { name: /משפחה חדשה/ }).click();
+  await page.getByTestId('family-card').getByRole('button', { name: /משפחה חדשה/ }).click();
   await page.getByLabel('שם המשפחה', { exact: true }).fill('עבודה');
   await page.getByRole('button', { name: 'צור משפחה' }).click();
   await tab(page, 'קופונים');

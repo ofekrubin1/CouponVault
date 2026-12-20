@@ -46,8 +46,16 @@ test('form with product type', async ({ page }, info) => {
 
 test('settings brands card', async ({ page }, info) => {
   await setup(page);
+  // a second family, so the switch list shows too
   await tab(page, 'הגדרות');
-  await page.getByTestId('settings-brands').scrollIntoViewIfNeeded();
+  await page.getByTestId('family-card').getByRole('button', { name: /משפחה חדשה/ }).click();
+  await page.getByLabel('שם המשפחה').last().fill('משפחת סבא');
+  await page.getByRole('button', { name: /^צור/ }).click();
+  await page.waitForTimeout(1500);
+  await tab(page, 'הגדרות');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `shots/settings-full-${info.project.name}.png`, fullPage: true });
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `shots/brands-settings-${info.project.name}.png` });
+  await page.screenshot({ path: `shots/settings-full-dark-${info.project.name}.png`, fullPage: true });
 });

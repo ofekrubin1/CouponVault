@@ -8,6 +8,16 @@ export function SectionTitle({ icon: Icon, children, aside }) {
   );
 }
 
+/** A smaller heading inside a card, for one part of it (e.g. "members" in the family card). */
+export function SubTitle({ children, aside }) {
+  return (
+    <div className="mb-2 mt-5 flex items-center gap-2">
+      <h4 className="flex-1 text-[11px] font-medium uppercase tracking-widest text-mute/60">{children}</h4>
+      {aside}
+    </div>
+  );
+}
+
 export const Count = ({ n }) => <span className="text-[11px] font-light text-gold-dark">{n}</span>;
 
 /** Small round glass icon button used across the settings cards. */

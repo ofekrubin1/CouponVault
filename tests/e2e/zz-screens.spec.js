@@ -79,7 +79,7 @@ test('screens', async ({ page }) => {
   await page.waitForTimeout(300);
   await shot(page, '14-settings', true);
 
-  await page.getByTestId('my-families').locator('..').getByRole('button', { name: /משפחה חדשה/ }).click();
+  await page.getByTestId('family-card').getByRole('button', { name: /משפחה חדשה/ }).click();
   await page.getByLabel('שם המשפחה', { exact: true }).fill('הורים');
   await page.getByRole('button', { name: 'צור משפחה' }).click();
   await tab(page, 'קופונים');
