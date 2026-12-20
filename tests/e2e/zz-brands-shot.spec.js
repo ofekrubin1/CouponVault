@@ -59,3 +59,14 @@ test('settings brands card', async ({ page }, info) => {
   await page.waitForTimeout(500);
   await page.screenshot({ path: `shots/settings-full-dark-${info.project.name}.png`, fullPage: true });
 });
+
+test('settings brands strip', async ({ page }, info) => {
+  await setup(page);
+  await tab(page, 'הגדרות');
+  const strip = page.getByTestId('brands-strip');
+  await strip.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  await page.getByTestId('settings-brands').locator('xpath=ancestor::*[contains(@class,"glass-card")][1]').screenshot({ path: `shots/strip-a-${info.project.name}.png` });
+  await page.waitForTimeout(3000);
+  await page.getByTestId('settings-brands').locator('xpath=ancestor::*[contains(@class,"glass-card")][1]').screenshot({ path: `shots/strip-b-${info.project.name}.png` });
+});

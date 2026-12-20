@@ -476,3 +476,12 @@ describe('brands board', () => {
     expect(searchBrands('xyz-nothing')).toEqual([]);
   });
 });
+
+describe('Settings: the sliding strip of famous chains', () => {
+  it('15 chains, all in the catalog', async () => {
+    const { FAMOUS } = await import('@/features/settings/sections/BrandsSection');
+    expect(FAMOUS).toHaveLength(15);
+    expect(new Set(FAMOUS).size).toBe(15);
+    for (const d of FAMOUS) expect(BRAND_LIST.some((b) => b.domain === d), d).toBe(true);
+  });
+});

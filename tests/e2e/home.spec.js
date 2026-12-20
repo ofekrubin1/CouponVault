@@ -148,7 +148,16 @@ test('T56 the "brands with a logo" board: from the coupon form (under the store)
   await page.getByRole('alertdialog').getByRole('button', { name: 'סגירה' }).click();
   await expect(form).toBeHidden();
   await tab(page, 'הגדרות');
-  await page.getByTestId('settings-brands').click();
+  // the best-known 15 slide by themselves (drawn twice, to wrap around)
+  const strip = page.getByTestId('brands-strip');
+  await strip.scrollIntoViewIfNeeded();
+  await expect(strip.getByTestId('settings-brand-sample')).toHaveCount(30);
+  const start = await strip.evaluate((el) => el.scrollLeft);
+  await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(start + 10);
+  await expect(board).toBeHidden(); // the strip itself doesn't open the list
+  await page.getByTestId('settings-brands').click(); // "לרשימה": all of them
+  await expect(board.getByTestId('brand-tile')).not.toHaveCount(0);
+  expect(await board.getByTestId('brand-tile').count()).toBeGreaterThanOrEqual(90);
   await expect(board).toBeVisible();
   await page.goBack();
   await expect(board).toBeHidden();
