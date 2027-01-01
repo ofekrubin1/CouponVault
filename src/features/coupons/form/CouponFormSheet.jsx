@@ -101,6 +101,18 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
               הוסף ושכפל
             </Button>
           )}
+          {/* editing: a new coupon with the same details (changes made here are saved first) */}
+          {editing && onDuplicate && (
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => (unsaved || photo.change ? save(true) : onDuplicate(duplicateForm(f)))}
+              icon={CopyPlus}
+              data-testid="coupon-duplicate"
+            >
+              שכפול
+            </Button>
+          )}
         </div>
       }
     >

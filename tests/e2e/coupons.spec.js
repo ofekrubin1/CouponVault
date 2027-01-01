@@ -359,11 +359,53 @@ test('T95 "add and duplicate" saves the coupon and opens the next one filled in,
   await expect
     .poll(async () => (await serverCoupons(page, familyId)).map((c) => `${c.title}|${c.code}|${c.value}|${c.expiry}`).sort())
     .toEqual(['שובר 50 לארומה|AR-001|50|2031-04-01', 'שובר 50 לארומה|AR-002|50|2031-04-01']);
-  // not offered when editing (two coupons share the name now: open the first)
+  // editing offers "duplicate" instead (two coupons share the name now: open the first)
   await ticket(page, 'שובר 50 לארומה').first().click();
   const d = sheet(page, 'שובר 50 לארומה');
   await d.getByRole('button', { name: 'עריכה' }).click();
   await expect(sheet(page, 'עריכת קופון').getByTestId('coupon-save-duplicate')).toHaveCount(0);
+  await expect(sheet(page, 'עריכת קופון').getByTestId('coupon-duplicate')).toBeVisible();
+});
+
+test('T102 duplicating from the edit form: a new coupon with the same details; edits made first are saved', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await seed(page, familyId, [{ title: 'תו הזהב', store: 'שופרסל', type: 'money', value: 300, code: '1234-5678-9012-3456', expiry: '2031-05-01' }]);
+  // a 16-digit code with dashes fits inside its box
+  const d = await openTicket(page, 'תו הזהב');
+  const box = d.getByTestId('copy-code');
+  await expect(box).toContainText('1234-5678-9012-3456');
+  const fits = await box.evaluate((b) => {
+    const code = b.querySelector('[dir="ltr"]');
+    const r = code.getBoundingClientRect();
+    const o = b.getBoundingClientRect();
+    return code.scrollWidth <= code.clientWidth + 1 && r.left >= o.left && r.right <= o.right;
+  });
+  expect(fits).toBe(true);
+  // untouched edit form → duplicate opens a new form right away, nothing written
+  await d.getByRole('button', { name: 'עריכה' }).click();
+  let e = sheet(page, 'עריכת קופון');
+  await e.getByTestId('coupon-duplicate').click();
+  let s = sheet(page, 'קופון חדש');
+  await expect(s.getByLabel('שם הקופון')).toHaveValue('תו הזהב');
+  await expect(s.locator('#value')).toHaveValue('300');
+  await expect(s.getByLabel('קוד / מספר שובר')).toHaveValue('');
+  await expect(s.getByLabel('קוד / מספר שובר')).toBeFocused();
+  await s.getByLabel('קוד / מספר שובר').fill('1111-2222-3333-4444');
+  await s.getByTestId('coupon-save').click();
+  await expect(s).toBeHidden();
+  await expect.poll(async () => (await serverCoupons(page, familyId)).map((c) => `${c.title}|${c.code}|${c.value}`).sort()).toEqual([
+    'תו הזהב|1111-2222-3333-4444|300',
+    'תו הזהב|1234-5678-9012-3456|300',
+  ]);
+  // an edited form → its changes are saved, then the copy carries them
+  await ticket(page, 'תו הזהב').first().click();
+  await sheet(page, 'תו הזהב').getByRole('button', { name: 'עריכה' }).click();
+  e = sheet(page, 'עריכת קופון');
+  await e.locator('#value').fill('250');
+  await e.getByTestId('coupon-duplicate').click();
+  s = sheet(page, 'קופון חדש');
+  await expect(s.locator('#value')).toHaveValue('250');
+  await expect.poll(async () => (await serverCoupons(page, familyId)).filter((c) => c.value === 250).length).toBe(1);
 });
 
 test('T98 adding a voucher whose code the family already has asks first (any store, the archive too)', async ({ page }) => {

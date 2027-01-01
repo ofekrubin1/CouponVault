@@ -1,5 +1,5 @@
 import { Copy, Store, Tag, Gift, Calendar, StickyNote, UserRound, ExternalLink, CreditCard, Smartphone } from 'lucide-react';
-import { LinkifiedText, useToast } from '@/ui';
+import { LinkifiedText, cx, useToast } from '@/ui';
 import { formatDate } from '@/domain/format';
 import { couponCategories, isPhysical } from '@/domain/coupon';
 import { displayStore, isUrl, toHref } from '@/domain/links';
@@ -40,9 +40,16 @@ export function CouponCode({ code, label = 'קוד קופון', copied = 'הקו
       className="flex w-full items-center justify-between gap-3 rounded-[18px] border-[1.5px] border-dashed border-gold/60 bg-surface/50 px-4 py-3.5 active:bg-gold/10"
       data-testid={testId}
     >
-      <span className="min-w-0">
+      <span className="min-w-0 flex-1">
         <span className="block text-right text-[10px] font-medium uppercase tracking-widest text-gold-deep/70">{label}</span>
-        <span dir="ltr" className="block truncate text-left font-mono text-lg font-semibold tracking-[0.15em] text-navy">
+        {/* long codes (16 digits with dashes) get smaller and wrap rather than run out of the box */}
+        <span
+          dir="ltr"
+          className={cx(
+            'block break-all text-left font-mono font-semibold text-navy',
+            code.length > 22 ? 'text-sm tracking-[0.04em]' : code.length > 12 ? 'text-base tracking-[0.06em]' : 'text-lg tracking-[0.15em]',
+          )}
+        >
           {code}
         </span>
       </span>
