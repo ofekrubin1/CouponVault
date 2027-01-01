@@ -522,3 +522,26 @@ test('T99 a BuyMe voucher keeps its link; the coupon opens it in BuyMe to see wh
   await expect(d.getByTestId('buyme-link')).toHaveAttribute('href', android ? /^intent:\/\/buyme\.co\.il\/#Intent;/ : 'https://buyme.onelink.me/Y7yx/open');
   await expect(d.getByTestId('buyme-link')).toContainText('אפשר להוסיף את הקישור לשובר בעריכה');
 });
+
+test('T103 the new-coupon form fits one screen with no scrolling (verification code on, BuyMe too), until "more details"', async ({ page }) => {
+  await setup(page);
+  await page.getByTestId('fab-add').click();
+  const s = sheet(page, 'קופון חדש');
+  await page.waitForTimeout(450); // sheet slide-in
+  const body = s.locator('#title').locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")][1]');
+  const scrolls = () => body.evaluate((b) => b.scrollHeight - b.clientHeight);
+  const more = s.getByRole('button', { name: 'פרטים נוספים' });
+  await s.getByRole('switch', { name: 'קוד אימות' }).click();
+  await expect(s.getByLabel('קוד אימות (3 ספרות)')).toBeVisible();
+  expect(await scrolls()).toBeLessThanOrEqual(1);
+  await expect(more).toBeInViewport({ ratio: 1 });
+  await s.getByLabel('איפה אפשר לממש').fill('BuyMe');
+  await s.getByLabel('שם הקופון').click(); // close the store suggestions
+  await expect(s.getByLabel('קישור לשובר ב-BuyMe')).toBeVisible();
+  expect(await scrolls()).toBeLessThanOrEqual(1);
+  await expect(more).toBeInViewport({ ratio: 1 });
+  // "more details" opens below, and only then the form scrolls
+  await more.click();
+  await expect(s.getByLabel('הערות')).toBeAttached();
+  expect(await scrolls()).toBeGreaterThan(1);
+});

@@ -184,6 +184,16 @@
     border: 1px solid rgba(208, 209, 211, 0.75);
     box-shadow: inset 0 2px 4px rgba(10, 31, 68, 0.04);
   }
+  /* The coupon form: slightly slimmer fields and label gaps, so everything but "more details" fits one screen. */
+  .form-compact .field:not(textarea) {
+    @apply py-2;
+  }
+  .form-compact [data-date] {
+    height: 42px;
+  }
+  .form-compact [data-field][data-field] > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.25rem;
+  }
   .field-error {
     @apply border-danger/60 focus:border-danger/70 focus:ring-danger/20;
   }

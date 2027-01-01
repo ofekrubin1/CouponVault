@@ -4,7 +4,7 @@ import { Button, DateInput, Field, Input, LiquidSelect, Segmented, Sheet, TextAr
 import { COUPON_FORMATS, COUPON_TYPES, hasValue } from '@/domain/constants';
 import { usedAmount } from '@/domain/coupon';
 import { useCouponActions } from '../useCouponActions';
-import { CategoryPicker } from './CategoryPicker';
+import { CategoryPicker, NewCategoryButton } from './CategoryPicker';
 import { CvvField } from './CvvField';
 import { StoreInput } from './StoreInput';
 import { BrandsLink } from '../brands/BrandsLink';
@@ -116,7 +116,8 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
         </div>
       }
     >
-      <div ref={body} className="space-y-4 pb-2">
+      {/* everything but "more details" fits one phone screen without scrolling */}
+      <div ref={body} className="form-compact -mt-1 space-y-2.5">
         {/* name and type share a row: the type is a compact drop-down on the left */}
         <div className="grid grid-cols-[1fr_7.25rem] items-start gap-2">
           <Field id="title" label="שם הקופון" error={errors.title}>
@@ -130,21 +131,32 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
         {/* the chains whose logo appears by itself: handy right when choosing the store's name */}
         <Field
           id="store"
-          label="איפה אפשר לממש"
-          aside={<span className="text-[10px] font-light text-mute/45">לא חובה</span>}
+          label={
+            <>
+              איפה אפשר לממש <span className="font-light text-mute/45">(לא חובה)</span>
+            </>
+          }
+          aside={<BrandsLink />}
           error={errors.store}
-          hint={<BrandsLink />}
         >
           <StoreInput value={f.store} onChange={set('store')} stores={stores} error={errors.store} />
         </Field>
 
-        <Field id="category" label="קטגוריות" aside={<span className="text-[10px] font-light text-mute/45">אפשר לבחור כמה</span>} error={errors.category}>
+        <Field
+          id="category"
+          label={
+            <>
+              קטגוריות <span className="font-light text-mute/45">(אפשר לבחור כמה)</span>
+            </>
+          }
+          aside={<NewCategoryButton adding={f.addingCategory} onAdding={set('addingCategory', 'category')} />}
+          error={errors.category}
+        >
           <CategoryPicker
             categories={pickable}
             selected={f.categories}
             onToggle={toggleCategory}
             adding={f.addingCategory}
-            onAdding={set('addingCategory', 'category')}
             newName={f.newCategory}
             onNewName={set('newCategory', 'category')}
             error={errors.category}
@@ -194,15 +206,10 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
           <PhotoButton field={photo} />
         </div>
 
-        {/* a BuyMe voucher: the link to it in BuyMe, which lists the chains it can be used at */}
+        {/* a BuyMe voucher: the link to it in BuyMe, which lists the chains it can be used at (no label row: the
+            placeholder says what it is, so the form still fits one screen) */}
         {isBuyme(f) && (
-          <Field
-            id="link"
-            label="קישור לשובר ב-BuyMe"
-            aside={<span className="text-[10px] font-light text-mute/45">לא חובה</span>}
-            error={errors.link}
-            hint="מההודעה של BuyMe. ממנו רואים באילו רשתות אפשר לממש"
-          >
+          <Field id="link" error={errors.link}>
             <Input
               id="link"
               icon={Link2}
@@ -212,7 +219,8 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
               className="text-left placeholder:text-right"
               value={f.link}
               onChange={set('link')}
-              placeholder="הדביקו כאן את הקישור"
+              placeholder="קישור לשובר (לא חובה)"
+              aria-label="קישור לשובר ב-BuyMe"
               error={errors.link}
               autoComplete="off"
             />

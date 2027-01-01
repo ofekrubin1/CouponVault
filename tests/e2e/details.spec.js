@@ -244,9 +244,7 @@ test('T62 a family category gets the same chip width as the built-in ones (even 
   await page.waitForTimeout(450); // sheet slide-in
   const own = await s.getByRole('button', { name: 'דרים קארד', exact: true }).boundingBox();
   const builtIn = await s.getByRole('button', { name: 'כללי', exact: true }).boundingBox();
-  const add = await s.getByRole('button', { name: 'חדשה' }).boundingBox();
   expect(Math.abs(own.width - builtIn.width)).toBeLessThan(2);
-  expect(Math.abs(add.width - builtIn.width)).toBeLessThan(2);
 });
 
 // Regression: a family made its own category "בית" (an old built-in name) and its coupons moved to "כללי".

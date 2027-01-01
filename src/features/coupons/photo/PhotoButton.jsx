@@ -43,7 +43,7 @@ export function usePhotoField(familyId, coupon) {
 /** Beside the code field: a small camera button; once a photo is attached, its thumbnail with ✕ to remove. */
 export function PhotoButton({ field }) {
   const input = useRef(null);
-  const box = 'mt-[22px] h-[46px] w-[46px] shrink-0 rounded-[12px] border border-surface/80 shadow-btn2';
+  const box = 'mt-5 h-[42px] w-[42px] shrink-0 rounded-[12px] border border-surface/80 shadow-btn2';
   return (
     <>
       <input

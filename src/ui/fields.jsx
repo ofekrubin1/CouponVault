@@ -55,7 +55,7 @@ export const TextArea = forwardRef(function TextArea({ className, ...props }, re
  */
 export function DateInput({ id, value, onChange, min, placeholder = 'בחר תאריך' }) {
   return (
-    <div className="relative h-[46px] w-full min-w-0">
+    <div className="relative h-[46px] w-full min-w-0" data-date>
       <div className="field pointer-events-none absolute inset-0 overflow-hidden !p-0">
         <span className={cx('absolute inset-y-0 left-3.5 right-10 flex items-center truncate text-base', value ? 'text-ink' : 'text-mute/35')}>
           {value ? formatDate(value) : placeholder}

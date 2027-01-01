@@ -13,4 +13,8 @@ test('coupon form', async ({ page }, info) => {
   await s.getByRole('switch', { name: 'קוד אימות' }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: `shots/form-on-${info.project.name}.png` });
+  await s.getByLabel('איפה אפשר לממש').fill('BuyMe');
+  await s.getByLabel('שם הקופון').click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `shots/form-buyme-${info.project.name}.png` });
 });
