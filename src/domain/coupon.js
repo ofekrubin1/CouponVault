@@ -1,7 +1,13 @@
 // Coupon rules: expiry, value, ordering and redemption math. Pure functions (unit-tested).
 import { differenceInCalendarDays, parseISO } from 'date-fns';
-import { formatDate, money, round2 } from './format';
+import { formatDate, formatMonth, money, round2 } from './format';
 import { LEGACY_CATEGORIES } from './constants';
+
+/**
+ * The expiry as the voucher says it: 31/12/2027, or 12/2027 for a month-only one (`expiryMonth`; stored as the
+ * month's last day, so sorting, alerts and expiring work the same).
+ */
+export const formatExpiry = (c) => (!c?.expiry ? '' : c.expiryMonth ? formatMonth(c.expiry) : formatDate(c.expiry));
 
 /** Days until expiry (0 = today, negative = expired). null if no expiry. */
 export function daysLeft(coupon, now = new Date()) {
@@ -46,11 +52,11 @@ export function isExpiringSoon(c, alertDays, now) {
 export function expiryLabel(coupon, now) {
   const d = daysLeft(coupon, now);
   if (d === null) return 'ללא תוקף';
-  if (d < 0) return `פג ב-${formatDate(coupon.expiry)}`;
+  if (d < 0) return `פג ב-${formatExpiry(coupon)}`;
   if (d === 0) return 'פג היום';
   if (d === 1) return 'פג מחר';
   if (d <= 30) return `עוד ${d} ימים`;
-  return `עד ${formatDate(coupon.expiry)}`;
+  return `עד ${formatExpiry(coupon)}`;
 }
 
 /**

@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { Calendar, X } from 'lucide-react';
 import { cx } from './cx';
-import { formatDate } from '@/domain/format';
+import { endOfMonthIso, formatDate, formatMonth } from '@/domain/format';
 
 /** Label + control + inline error. `id` ties the label to the control. */
 export function Field({ label, error, hint, children, id, className, aside }) {
@@ -51,14 +51,15 @@ export const TextArea = forwardRef(function TextArea({ className, ...props }, re
 
 /**
  * Native date picker under a styled dd/mm/yyyy face, so it looks the same on iOS and Android and never
- * overflows its box (iOS date inputs ignore width in RTL layouts).
+ * overflows its box (iOS date inputs ignore width in RTL layouts). `month`: pick only a month and year (shown
+ * mm/yyyy); the value is still a full date, the month's last day.
  */
-export function DateInput({ id, value, onChange, min, placeholder = 'בחר תאריך' }) {
+export function DateInput({ id, value, onChange, min, placeholder = 'בחר תאריך', month = false }) {
   return (
     <div className="relative h-[46px] w-full min-w-0" data-date>
       <div className="field pointer-events-none absolute inset-0 overflow-hidden !p-0">
         <span className={cx('absolute inset-y-0 left-3.5 right-10 flex items-center truncate text-base', value ? 'text-ink' : 'text-mute/35')}>
-          {value ? formatDate(value) : placeholder}
+          {value ? (month ? formatMonth(value) : formatDate(value)) : placeholder}
         </span>
       </div>
       {value ? (
@@ -75,10 +76,10 @@ export function DateInput({ id, value, onChange, min, placeholder = 'בחר תא
       )}
       <input
         id={id}
-        type="date"
-        value={value || ''}
-        min={min}
-        onChange={(e) => onChange(e.target.value)}
+        type={month ? 'month' : 'date'}
+        value={(month ? value?.slice(0, 7) : value) || ''}
+        min={month ? min?.slice(0, 7) : min}
+        onChange={(e) => onChange(month ? endOfMonthIso(e.target.value) : e.target.value)}
         // A computer's browser opens the calendar only from its own (here invisible) icon, so open it on any
         // click. Phones open it on tap anyway; where showPicker isn't allowed it simply throws.
         onClick={(e) => {

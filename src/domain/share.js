@@ -1,6 +1,6 @@
 // Sharing one coupon: the text that goes with its image, and the image's file name. Pure functions.
-import { balanceOf, isMoney, isPhysical } from './coupon';
-import { formatDate, money } from './format';
+import { balanceOf, formatExpiry, isMoney, isPhysical } from './coupon';
+import { money } from './format';
 import { displayStore, isUrl } from './links';
 
 function worth(c) {
@@ -22,7 +22,7 @@ export function couponShareText(c) {
     worth(c),
     c.code ? `קוד: ${c.code}` : '',
     c.cvv ? `קוד אימות: ${c.cvv}` : '',
-    c.expiry ? `בתוקף עד: ${formatDate(c.expiry)}` : 'ללא תאריך תפוגה',
+    c.expiry ? `בתוקף עד: ${formatExpiry(c)}` : 'ללא תאריך תפוגה',
     isPhysical(c) ? 'שובר פיזי (צריך להביא אותו)' : '',
     c.notes ? `הערות: ${c.notes}` : '',
   ];

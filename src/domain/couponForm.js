@@ -20,6 +20,7 @@ export const formFromCoupon = (coupon) => ({
   format: coupon && isPhysical(coupon) ? 'physical' : 'digital',
   value: coupon?.value ?? '',
   expiry: coupon?.expiry || '',
+  expiryMonth: !!coupon?.expiryMonth, // valid until a month (MM/yy), not a day
   code: coupon?.code || '',
   hasCvv: !!coupon?.cvv,
   cvv: coupon?.cvv || '',
@@ -77,6 +78,7 @@ export function couponFromForm(f, existing = null) {
     format: f.format === 'physical' ? 'physical' : 'digital',
     value,
     expiry: f.expiry || null,
+    expiryMonth: !!(f.expiry && f.expiryMonth),
     code: f.code.trim(),
     cvv: f.hasCvv && isCvv(f.cvv.trim()) ? f.cvv.trim() : '',
     source: f.source.trim(),

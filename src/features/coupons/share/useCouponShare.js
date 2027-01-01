@@ -5,7 +5,7 @@ import { shareFile } from '@/services/files';
 import { renderCouponImage } from './couponImage';
 
 /** What the image shows; it's drawn again only when one of these changes. */
-const imageKey = (c) => JSON.stringify([c.title, c.store, c.type, c.value, c.balance, c.code, c.cvv, c.expiry, c.format]);
+const imageKey = (c) => JSON.stringify([c.title, c.store, c.type, c.value, c.balance, c.code, c.cvv, c.expiry, c.expiryMonth, c.format]);
 
 /**
  * Shares a coupon as an image + its details as text. The image is drawn as soon as the coupon opens, because

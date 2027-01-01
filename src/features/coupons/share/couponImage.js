@@ -1,8 +1,8 @@
 // Draws a coupon as a PNG card (the blue ticket from the coupon screen) for sharing.
 // Pure canvas drawing; the logo is the one stored with the app, else the brand's site icon, else its first letter.
 import { brandDomain, isWideLogo, logoSources } from '@/domain/brands';
-import { balanceOf, isMoney, isPhysical } from '@/domain/coupon';
-import { formatDate, money } from '@/domain/format';
+import { balanceOf, formatExpiry, isMoney, isPhysical } from '@/domain/coupon';
+import { money } from '@/domain/format';
 import { displayStore } from '@/domain/links';
 
 const W = 1080;
@@ -88,7 +88,7 @@ export async function renderCouponImage(coupon) {
   const H_CUT = 70;
   const H_CODE = coupon.code ? 230 : 0;
   const H_CVV = coupon.cvv ? 170 : 0;
-  const lines = [coupon.expiry ? `בתוקף עד ${formatDate(coupon.expiry)}` : 'ללא תאריך תפוגה', isPhysical(coupon) ? 'שובר פיזי · צריך להביא אותו' : ''].filter(Boolean);
+  const lines = [coupon.expiry ? `בתוקף עד ${formatExpiry(coupon)}` : 'ללא תאריך תפוגה', isPhysical(coupon) ? 'שובר פיזי · צריך להביא אותו' : ''].filter(Boolean);
   const H_LINES = lines.length * 64 + 20;
   const H_FOOT = 110;
   const cardH = IN + H_HEAD + H_VALUE + H_CUT + H_CODE + H_CVV + H_LINES + H_FOOT;

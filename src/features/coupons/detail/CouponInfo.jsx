@@ -1,7 +1,6 @@
 import { Copy, Store, Tag, Gift, Calendar, StickyNote, UserRound, ExternalLink, CreditCard, Smartphone } from 'lucide-react';
 import { LinkifiedText, cx, useToast } from '@/ui';
-import { formatDate } from '@/domain/format';
-import { couponCategories, isPhysical } from '@/domain/coupon';
+import { couponCategories, formatExpiry, isPhysical } from '@/domain/coupon';
 import { displayStore, isUrl, toHref } from '@/domain/links';
 
 /** The store; when it's a web address, a tappable link showing the site name. */
@@ -77,7 +76,7 @@ export function CouponInfo({ coupon }) {
       <Row icon={isPhysical(coupon) ? CreditCard : Smartphone} label="השובר הוא">
         <span data-testid="coupon-format">{isPhysical(coupon) ? 'פיזי (צריך להביא איתך)' : 'דיגיטלי'}</span>
       </Row>
-      <Row icon={Calendar} label="תוקף">{coupon.expiry ? formatDate(coupon.expiry) : 'ללא תאריך תפוגה'}</Row>
+      <Row icon={Calendar} label="תוקף">{coupon.expiry ? formatExpiry(coupon) : 'ללא תאריך תפוגה'}</Row>
       {coupon.source && (
         <Row icon={Gift} label="התקבל מ-">
           <LinkifiedText text={coupon.source} />

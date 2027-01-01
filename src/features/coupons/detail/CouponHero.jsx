@@ -1,6 +1,6 @@
 import { Store, Gift, Clock, CheckCheck, CreditCard, ShoppingBag } from 'lucide-react';
 import { cx } from '@/ui';
-import { balanceOf, couponCategories, expiryText, isExpired, isMoney, isPhysical, isUsed, urgency } from '@/domain/coupon';
+import { balanceOf, couponCategories, expiryText, formatExpiry, isExpired, isMoney, isPhysical, isUsed, urgency } from '@/domain/coupon';
 import { displayStore } from '@/domain/links';
 import { formatDate, money } from '@/domain/format';
 import { BrandLogo } from '../BrandLogo';
@@ -113,7 +113,7 @@ export function CouponHero({ coupon, alertDays }) {
           ) : (
             <ExpiryPill coupon={coupon} alertDays={alertDays} />
           )}
-          {coupon.expiry && !used && <span className="font-light text-white/40">{formatDate(coupon.expiry)}</span>}
+          {coupon.expiry && !used && <span className="font-light text-white/40">{formatExpiry(coupon)}</span>}
         </div>
       </div>
     </div>

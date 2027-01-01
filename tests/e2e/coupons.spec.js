@@ -545,3 +545,36 @@ test('T103 the new-coupon form fits one screen with no scrolling (verification c
   await expect(s.getByLabel('הערות')).toBeAttached();
   expect(await scrolls()).toBeGreaterThan(1);
 });
+
+test('T104 a month-only expiry ("valid until 12/27"): picked as a month, stored as its last day, shown as 12/2027', async ({ page }) => {
+  const { familyId } = await setup(page);
+  await page.getByTestId('fab-add').click();
+  const s = sheet(page, 'קופון חדש');
+  await s.getByLabel('שם הקופון').fill('תו קנייה');
+  await s.getByLabel('איפה אפשר לממש').fill('שופרסל');
+  await s.locator('#value').fill('100');
+  await s.getByLabel('קוד / מספר שובר').fill('TM-1');
+  // a day first, then switching to a month: that day becomes its month's end
+  await s.locator('#expiry').fill('2027-12-10');
+  await s.getByRole('radio', { name: 'חודש' }).click();
+  await expect(s.locator('#expiry')).toHaveAttribute('type', 'month');
+  await expect(s.locator('[data-field="expiry"]')).toContainText('12/2027');
+  // picking another month
+  await s.locator('#expiry').fill('2028-02');
+  await expect(s.locator('[data-field="expiry"]')).toContainText('02/2028');
+  await s.getByTestId('coupon-save').click();
+  await expect(s).toBeHidden();
+  await expect.poll(async () => (await serverCoupons(page, familyId))[0]).toMatchObject({ expiry: '2028-02-29', expiryMonth: true });
+  await expect(ticket(page, 'תו קנייה').getByTestId('row-expiry')).toHaveText('02/2028');
+  const d = await openTicket(page, 'תו קנייה');
+  await expect(d).toContainText('02/2028');
+  await expect(d).not.toContainText('29/02/2028');
+  // editing keeps the month mode; back to a day keeps the date
+  await d.getByRole('button', { name: 'עריכה' }).click();
+  const e = sheet(page, 'עריכת קופון');
+  await expect(e.getByRole('radio', { name: 'חודש' })).toHaveAttribute('aria-checked', 'true');
+  await e.getByRole('radio', { name: 'יום' }).click();
+  await expect(e.locator('[data-field="expiry"]')).toContainText('29/02/2028');
+  await e.getByTestId('coupon-save').click();
+  await expect.poll(async () => (await serverCoupons(page, familyId))[0]).toMatchObject({ expiry: '2028-02-29', expiryMonth: false });
+});

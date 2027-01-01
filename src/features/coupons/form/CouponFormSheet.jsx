@@ -12,8 +12,32 @@ import { useCouponForm } from './useCouponForm';
 import { duplicateForm, findSameCode } from '@/domain/couponForm';
 import { isExpired, isUsed } from '@/domain/coupon';
 import { displayStore } from '@/domain/links';
+import { endOfMonthIso } from '@/domain/format';
 import { isBuyme } from '@/domain/brands';
 import { PhotoButton, usePhotoField } from '../photo/PhotoButton';
+
+/** "יום | חודש", small, on the expiry label's row. */
+function ExpiryModeToggle({ month, onChange }) {
+  return (
+    <div role="radiogroup" aria-label="סוג התוקף" className="-my-0.5 flex rounded-full bg-navy/[0.05] p-px text-[10.5px] font-medium">
+      {[
+        [false, 'יום'],
+        [true, 'חודש'],
+      ].map(([m, label]) => (
+        <button
+          key={label}
+          type="button"
+          role="radio"
+          aria-checked={month === m}
+          onClick={() => onChange(m)}
+          className={cx('rounded-full px-2 leading-[16px] transition-colors', month === m ? 'bg-surface text-navy shadow-btn2' : 'text-mute/60')}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /**
  * Add / edit a coupon. Errors show next to their field and the form scrolls to the first one.
@@ -80,6 +104,12 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
       },
       { hasPhoto: !!photo.preview },
     );
+
+  // to month-only: the chosen day becomes its month's last day; back to a day: keeps that date
+  const setExpiryMonth = (month) => {
+    set('expiryMonth')(month);
+    if (month && f.expiry) set('expiry')(endOfMonthIso(f.expiry));
+  };
 
   const used = editing ? usedAmount(coupon) : 0;
   const unit = f.type === 'money' ? '₪' : f.type === 'percent' ? '%' : null;
@@ -180,8 +210,9 @@ export function CouponFormSheet({ coupon, family, user, categories, stores, coup
               />
             </Field>
           )}
-          <Field id="expiry" label="בתוקף עד">
-            <DateInput id="expiry" value={f.expiry} onChange={set('expiry')} placeholder="ללא תוקף" />
+          {/* some vouchers say only "valid until 12/27": pick a month instead of a day */}
+          <Field id="expiry" label="בתוקף עד" aside={<ExpiryModeToggle month={f.expiryMonth} onChange={setExpiryMonth} />}>
+            <DateInput id="expiry" month={f.expiryMonth} value={f.expiry} onChange={set('expiry')} placeholder={f.expiryMonth ? 'חודש / שנה' : 'ללא תוקף'} />
           </Field>
         </div>
 

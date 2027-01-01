@@ -1,10 +1,10 @@
 import { useId } from 'react';
 import { Share2, Tag, Trash2 } from 'lucide-react';
 import { cx } from '@/ui';
-import { balanceOf, daysLeft, expiryText, isMoney, isPhysical, urgency } from '@/domain/coupon';
+import { balanceOf, daysLeft, expiryText, formatExpiry, isMoney, isPhysical, urgency } from '@/domain/coupon';
 import { otherCategories } from '@/domain/homeList';
 import { displayStore } from '@/domain/links';
-import { formatDate, money } from '@/domain/format';
+import { money } from '@/domain/format';
 import { BrandLogo } from '../BrandLogo';
 import { useSwipeToReveal } from '../useSwipeToReveal';
 import { useCouponShare } from '../share/useCouponShare';
@@ -29,7 +29,7 @@ function Worth({ coupon }) {
 /** Expiry on the left of the second line: red pill when it's days away, amber inside the alert window, else the date. */
 function Expiry({ coupon, alertDays }) {
   const u = urgency(coupon, alertDays);
-  const text = u ? expiryText(coupon, alertDays) : daysLeft(coupon) === null ? 'ללא תוקף' : formatDate(coupon.expiry);
+  const text = u ? expiryText(coupon, alertDays) : daysLeft(coupon) === null ? 'ללא תוקף' : formatExpiry(coupon);
   return (
     <span
       data-testid="row-expiry"

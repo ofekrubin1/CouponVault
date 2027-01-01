@@ -4,6 +4,8 @@ import { planRedemption, rebalance, summarize, isExpiringSoon, balanceOf, balanc
 import { validateCouponForm, couponFromForm, formFromCoupon, firstInvalidField, duplicateForm, findSameCode } from '@/domain/couponForm';
 import { isBuyme, buymeHref } from '@/domain/brands';
 import { couponCategories, resolveCategories, withFamilyCategories } from '@/domain/coupon';
+import { formatExpiry, expiryLabel, expiryText, isExpired } from '@/domain/coupon';
+import { endOfMonthIso } from '@/domain/format';
 import { isUrl, urlHost, displayStore, splitLinks } from '@/domain/links';
 import { brandDomain, brandDomainOf, logoUrl, logoSources, isOwnLogo, isWideLogo, BRAND_LIST, searchBrands } from '@/domain/brands';
 import { searchCoupons, groupByCategory, categoryCounts, filterByCategories, clusterByBrand, sortItems, SORTS, otherCategories } from '@/domain/homeList';
@@ -145,7 +147,7 @@ describe('coupon form', () => {
   it('a new category needs a name', () => expect(validateCouponForm({ ...valid, addingCategory: true }).category).toBe('חסר שם לקטגוריה החדשה'));
   it('converts to stored fields (trimmed, typed, several categories incl. a new one)', () => {
     const data = couponFromForm({ ...valid, title: ' שובר ', categories: ['אופנה', 'בית'], addingCategory: true, newCategory: ' דלק ', expiry: '' });
-    expect(data).toEqual({ title: 'שובר', store: 'זארה', categories: ['אופנה', 'בית', 'דלק'], category: 'אופנה', type: 'money', format: 'digital', value: 200, expiry: null, code: 'Z-1', cvv: '', source: '', notes: '', link: '' });
+    expect(data).toEqual({ title: 'שובר', store: 'זארה', categories: ['אופנה', 'בית', 'דלק'], category: 'אופנה', type: 'money', format: 'digital', value: 200, expiry: null, expiryMonth: false, code: 'Z-1', cvv: '', source: '', notes: '', link: '' });
   });
   it('"ללא קטגוריה" cannot be a new category (it is the group of coupons without one)', () =>
     expect(validateCouponForm({ ...valid, addingCategory: true, newCategory: ' ללא קטגוריה ' }).category).toBe('השם הזה שמור. בחרו שם אחר'));
@@ -495,5 +497,29 @@ describe('Settings: the sliding strip of famous chains', () => {
     expect(FAMOUS).toHaveLength(15);
     expect(new Set(FAMOUS).size).toBe(15);
     for (const d of FAMOUS) expect(BRAND_LIST.some((b) => b.domain === d), d).toBe(true);
+  });
+});
+
+describe('month-only expiry ("valid until 12/27")', () => {
+  it('a month lasts to its last day', () => {
+    expect(endOfMonthIso('2027-12')).toBe('2027-12-31');
+    expect(endOfMonthIso('2028-02')).toBe('2028-02-29');
+    expect(endOfMonthIso('2027-02-10')).toBe('2027-02-28');
+    expect(endOfMonthIso('2027-04')).toBe('2027-04-30');
+  });
+  it('shows mm/yyyy, and counts days to the month\'s end', () => {
+    const c = { status: 'active', expiry: '2027-12-31', expiryMonth: true };
+    expect(formatExpiry(c)).toBe('12/2027');
+    expect(formatExpiry({ expiry: '2027-12-31' })).toBe('31/12/2027');
+    expect(expiryLabel(c, new Date('2027-06-01'))).toBe('עד 12/2027');
+    expect(expiryText(c, 14, new Date('2027-12-20'))).toBe('עוד 11 ימים');
+    expect(isExpired(c, new Date('2027-12-31T22:00'))).toBe(false);
+    expect(isExpired(c, new Date('2028-01-01T08:00'))).toBe(true);
+    expect(expiryLabel(c, new Date('2028-01-05'))).toBe('פג ב-12/2027');
+  });
+  it('the form stores the flag only with a date', () => {
+    expect(couponFromForm({ ...formFromCoupon(null), title: 'x', code: '1', expiry: '2027-12-31', expiryMonth: true }).expiryMonth).toBe(true);
+    expect(couponFromForm({ ...formFromCoupon(null), title: 'x', code: '1', expiry: '', expiryMonth: true }).expiryMonth).toBe(false);
+    expect(formFromCoupon({ expiry: '2027-12-31', expiryMonth: true }).expiryMonth).toBe(true);
   });
 });
